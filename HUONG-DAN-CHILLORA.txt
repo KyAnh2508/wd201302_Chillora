@@ -1,0 +1,30 @@
+CHILLORA — DỰ ÁN BOARD GAME TRÊN XAMPP
+
+Bật Apache và MySQL. Cửa hàng: http://localhost/Du-an-01/
+Admin: http://localhost/Du-an-01/admin.php
+Tài khoản mẫu: admin@chillora.local / Chillora@2026
+
+Máy mới: chép app/config.example.php thành app/config.php,
+sửa MySQL nếu cần, chạy PHP CLI của XAMPP: php database/setup.php.
+
+Hướng dẫn chi tiết code, vị trí file, luồng Product DB -> Model ->
+Controller -> API -> View: docs/HUONG-DAN-CODE.md.
+Phân công ba người: docs/PHAN-CONG.md.
+Kết quả ba nhiệm vụ GĐ1: docs/BAO-CAO-3-NHIEM-VU.md.
+
+Dữ liệu giả: database/db.json.
+Nhập riêng vào chillora_demo_du_an_01: php database/import-json.php.
+Script không đổi DB web đang dùng và từ chối ghi đè dữ liệu.
+Khách mẫu của DB demo: khach@chillora.local / Chillora@2026.
+Muốn web dùng DB demo, đổi dbname trong app/config.php rồi tải lại trang.
+
+Mã CHILL10 giảm 10%, đơn từ 300.000đ, tối đa 100.000đ.
+CHILL50 giảm 50.000đ, đơn từ 500.000đ.
+Đơn: Chờ xác nhận -> Đã xác nhận -> Hoàn tất; có thể hủy trước hoàn tất.
+Chỉ chủ đơn hoàn tất được đánh giá đúng sản phẩm đã mua, sau đó có thể sửa.
+
+Web đọc/ghi thật trong MySQL, không lưu đơn vào db.json.
+Không có kho, đơn vị vận chuyển hoặc thu tiền trực tuyến.
+User/Admin dùng layout PHP, nội dung tương tác dùng JavaScript gọi API.
+Các chức năng Model/Controller còn lại và upload file ảnh tiếp tục theo phân công.
+Sơ đồ cũ ở tai-lieu-so-do/. Backup hai người ở backups/, không đưa lên Git.

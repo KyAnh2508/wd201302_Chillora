@@ -1,0 +1,308 @@
+{
+  "version": "WD21302-1-latest",
+  "sourceOfTruth": "../CV-CAN-LAM.md",
+  "source": "WD21302 (1).xlsx / BeeStore",
+  "tasks": [
+    {
+      "sourceRow": 20,
+      "phase": "GĐ 2",
+      "task": "Tạo repo, khung MVC, .gitignore, .htaccess; push main",
+      "owner": "Kỳ Anh",
+      "status": "Hoàn thành"
+    },
+    {
+      "sourceRow": 21,
+      "phase": "GĐ 2",
+      "task": "Viết class Database kết nối PDO",
+      "owner": "Kỳ Anh",
+      "status": "Hoàn thành"
+    },
+    {
+      "sourceRow": 22,
+      "phase": "GĐ 2",
+      "task": "Kéo main, tạo branch",
+      "owner": "Kỳ Anh",
+      "status": "Hoàn thành"
+    },
+    {
+      "sourceRow": 23,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho Product",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 24,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho Category",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 25,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho User",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 26,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho Cart",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 27,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho Order",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 28,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho mã giảm giá",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 29,
+      "phase": "GĐ 2",
+      "task": "Viết Model, Controller cho đánh giá",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 30,
+      "phase": "GĐ 2",
+      "task": "Lấy chi tiết, lấy theo danh mục",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 31,
+      "phase": "GĐ 2",
+      "task": "Tìm kiếm, lọc sản phẩm",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 32,
+      "phase": "GĐ 2",
+      "task": "View trang chủ",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 33,
+      "phase": "GĐ 2",
+      "task": "View trang chi tiết",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 34,
+      "phase": "GĐ 2",
+      "task": "View trang Admin",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 35,
+      "phase": "GĐ 2",
+      "task": "View trang sản phẩm",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 36,
+      "phase": "GĐ 2",
+      "task": "Thêm Product, xử lý file ảnh",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 37,
+      "phase": "GĐ 2",
+      "task": "Thêm Category",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 38,
+      "phase": "GĐ 2",
+      "task": "Đăng ký",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 39,
+      "phase": "GĐ 2",
+      "task": "Xóa/ẩn Product, xử lý file ảnh",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 40,
+      "phase": "GĐ 2",
+      "task": "Xóa Category",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 41,
+      "phase": "GĐ 2",
+      "task": "Sửa Product, xử lý file ảnh",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 42,
+      "phase": "GĐ 2",
+      "task": "Sửa Category",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 43,
+      "phase": "GĐ 2",
+      "task": "Đăng nhập, phân quyền",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 44,
+      "phase": "GĐ 2",
+      "task": "Đăng xuất",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 45,
+      "phase": "GĐ 2",
+      "task": "Xem, khóa/mở tài khoản",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 46,
+      "phase": "GĐ 3",
+      "task": "Thêm sản phẩm vào giỏ",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 47,
+      "phase": "GĐ 3",
+      "task": "Tăng/giảm số lượng, xóa sản phẩm",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 48,
+      "phase": "GĐ 3",
+      "task": "Lưu, gộp giỏ khi đăng nhập",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 49,
+      "phase": "GĐ 3",
+      "task": "View giỏ hàng",
+      "owner": "",
+      "status": ""
+    },
+    {
+      "sourceRow": 50,
+      "phase": "GĐ 3",
+      "task": "Hiển thị sản phẩm, thông tin người đặt",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 51,
+      "phase": "GĐ 3",
+      "task": "View giỏ hàng",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 52,
+      "phase": "GĐ 3",
+      "task": "Áp mã, kiểm tra và quản lý mã",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 53,
+      "phase": "GĐ 3",
+      "task": "Tạo đơn hàng, kiểm tra điều kiện",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 54,
+      "phase": "GĐ 3",
+      "task": "Hiển thị lịch sử đơn ở User",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 55,
+      "phase": "GĐ 3",
+      "task": "Hiển thị thông tin đơn ở Admin",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 56,
+      "phase": "GĐ 3",
+      "task": "Xác nhận, hoàn tất, hủy đơn",
+      "owner": "Võ Dũng",
+      "status": ""
+    },
+    {
+      "sourceRow": 57,
+      "phase": "GĐ 3",
+      "task": "Đánh giá, sửa đánh giá sau mua",
+      "owner": "Tuấn Kiệt",
+      "status": ""
+    },
+    {
+      "sourceRow": 58,
+      "phase": "GĐ 3",
+      "task": "Kiểm thử trang User",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 59,
+      "phase": "GĐ 3",
+      "task": "Kiểm thử trang Admin",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 60,
+      "phase": "GĐ 3",
+      "task": "Triển khai hosting",
+      "owner": "Kỳ Anh",
+      "status": ""
+    },
+    {
+      "sourceRow": 61,
+      "phase": "GĐ 3",
+      "task": "Viết document chương 4, 5, 6",
+      "owner": "cả nhóm",
+      "status": ""
+    },
+    {
+      "sourceRow": 62,
+      "phase": "GĐ 3",
+      "task": "Làm slide báo cáo",
+      "owner": "Võ Dũng",
+      "status": ""
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "_meta": {
+    "version": 1,
+    "description": "Dữ liệu giả lập phục vụ học tập; không phải dữ liệu khách hàng. MySQL vẫn là nơi ứng dụng đọc/ghi.",
+    "demo_password": "Chillora@2026",
+    "default_demo_database": "chillora_demo_du_an_01",
+    "responsibility": "[GD1-DB] Phụ trách: Kỳ Anh | Dữ liệu giả khớp schema.sql, import-json.php nhập vào DB demo riêng."
+  },
+  "nguoi_dung": [
+    {
+      "id_nguoi_dung": 1,
+      "ho_ten": "Quản trị mẫu",
+      "email": "admin@chillora.local",
+      "mat_khau_hash": "$2y$10$j4DgCzOqjTSh3YGoGUMPluiIptQiYbGzjGLysHUVu6tx6nwlpN7Gy",
+      "so_dien_thoai": "",
+      "vai_tro": "quan_tri",
+      "trang_thai": "hoat_dong",
+      "ngay_tao": "2026-11-01 09:00:00"
+    },
+    {
+      "id_nguoi_dung": 2,
+      "ho_ten": "Khách hàng mẫu",
+      "email": "khach@chillora.local",
+      "mat_khau_hash": "$2y$10$j4DgCzOqjTSh3YGoGUMPluiIptQiYbGzjGLysHUVu6tx6nwlpN7Gy",
+      "so_dien_thoai": "0900000000",
+      "vai_tro": "khach_hang",
+      "trang_thai": "hoat_dong",
+      "ngay_tao": "2026-11-01 09:00:00"
+    }
+  ],
+  "danh_muc": [
+    {
+      "id_danh_muc": 1,
+      "ten_danh_muc": "Chiến thuật"
+    },
+    {
+      "id_danh_muc": 2,
+      "ten_danh_muc": "Thẻ bài"
+    },
+    {
+      "id_danh_muc": 3,
+      "ten_danh_muc": "Hội nhóm"
+    },
+    {
+      "id_danh_muc": 4,
+      "ten_danh_muc": "Gia đình"
+    },
+    {
+      "id_danh_muc": 5,
+      "ten_danh_muc": "Hợp tác"
+    },
+    {
+      "id_danh_muc": 6,
+      "ten_danh_muc": "Bản mở rộng"
+    }
+  ],
+  "san_pham": [
+    {
+      "id_san_pham": 1,
+      "id_danh_muc": 1,
+      "ten_san_pham": "CATAN",
+      "mo_ta": "Xây dựng khu định cư, trao đổi tài nguyên và mở rộng vùng đất của bạn.",
+      "gia_ban": 850000,
+      "anh_dai_dien": "assets/catan.webp",
+      "so_nguoi_min": 3,
+      "so_nguoi_max": 4,
+      "do_tuoi_min": 10,
+      "thoi_gian_phut": 60,
+      "trang_thai": "hien",
+      "ngay_tao": "2026-11-01 09:00:00"
+    },
+    {
+      "id_san_pham": 2,
+      "id_danh_muc": 4,
+      "ten_san_pham": "Ticket to Ride",
+      "mo_ta": "Thu thập thẻ tàu, kết nối các thành phố và xây dựng tuyến đường dài nhất.",
+      "gia_ban": 950000,
+      "anh_dai_dien": "assets/ticket.webp",
+      "so_nguoi_min": 2,
+      "so_nguoi_max": 5,
+      "do_tuoi_min": 8,
+      "thoi_gian_phut": 45,
+      "trang_thai": "hien",
+      "ngay_tao": "2026-11-01 09:00:00"
+    },
+    {
+      "id_san_pham": 3,
+      "id_danh_muc": 3,
+      "ten_san_pham": "Dixit",
+      "mo_ta": "Khám phá thế giới hình ảnh và kể những câu chuyện đầy trí tưởng tượng.",
+      "gia_ban": 690000,
+      "anh_dai_dien": "assets/dixit.webp",
+      "so_nguoi_min": 3,
+      "so_nguoi_max": 6,
+      "do_tuoi_min": 8,
+      "thoi_gian_phut": 30,
+      "trang_thai": "hien",
+      "ngay_tao": "2026-11-01 09:00:00"
+    },
+    {
+      "id_san_pham": 4,
+      "id_danh_muc": 2,
+      "ten_san_pham": "Codenames",
+      "mo_ta": "Dùng manh mối thông minh để giúp đội của bạn tìm ra các mật danh.",
+      "gia_ban": 450000,
+      "anh_dai_dien": "assets/codenames.webp",
+      "so_nguoi_min": 2,
+      "so_nguoi_max": 8,
+      "do_tuoi_min": 10,
+      "thoi_gian_phut": 15,
+      "trang_thai": "hien",
+      "ngay_tao": "2026-11-01 09:00:00"
+    },
+    {
+      "id_san_pham": 5,
+      "id_danh_muc": 5,
+      "ten_san_pham": "Pandemic",
+      "mo_ta": "Cùng đồng đội ngăn chặn dịch bệnh và giải cứu thế giới.",
+      "gia_ban": 890000,
+      "anh_dai_dien": "assets/pandemic.webp",
+      "so_nguoi_min": 2,
+      "so_nguoi_max": 4,
+      "do_tuoi_min": 8,
+      "thoi_gian_phut": 45,
+      "trang_thai": "hien",
+      "ngay_tao": "2026-11-01 09:00:00"
+    }
+  ],
+  "gio_hang": [
+    {
+      "id_nguoi_dung": 2,
+      "id_san_pham": 2,
+      "so_luong": 1
+    }
+  ],
+  "ma_giam_gia": [
+    {
+      "id_ma_giam_gia": 1,
+      "ma_code": "CHILL10",
+      "loai_giam": "phan_tram",
+      "gia_tri": 10,
+      "don_toi_thieu": 300000,
+      "giam_toi_da": 100000,
+      "bat_dau": "2020-01-01 00:00:00",
+      "ket_thuc": "2036-01-01 00:00:00",
+      "gioi_han_luot": 100,
+      "trang_thai": "bat"
+    },
+    {
+      "id_ma_giam_gia": 2,
+      "ma_code": "CHILL50",
+      "loai_giam": "so_tien",
+      "gia_tri": 50000,
+      "don_toi_thieu": 500000,
+      "giam_toi_da": null,
+      "bat_dau": "2020-01-01 00:00:00",
+      "ket_thuc": "2036-01-01 00:00:00",
+      "gioi_han_luot": 100,
+      "trang_thai": "bat"
+    }
+  ],
+  "don_hang": [
+    {
+      "id_don_hang": 1,
+      "id_nguoi_dung": 2,
+      "id_ma_giam_gia": 1,
+      "ma_don_hang": "CH-DEMO0001",
+      "ten_lien_he": "Khách hàng mẫu",
+      "email_lien_he": "khach@chillora.local",
+      "sdt_lien_he": "0900000000",
+      "ghi_chu": "Đơn mẫu để thử đánh giá sau mua.",
+      "tien_giam": 100000,
+      "tong_tien": 1200000,
+      "trang_thai": "hoan_tat",
+      "ngay_tao": "2026-11-01 09:00:00",
+      "ngay_cap_nhat": "2026-11-02 09:00:00"
+    },
+    {
+      "id_don_hang": 2,
+      "id_nguoi_dung": 2,
+      "id_ma_giam_gia": null,
+      "ma_don_hang": "CH-DEMO0002",
+      "ten_lien_he": "Khách hàng mẫu",
+      "email_lien_he": "khach@chillora.local",
+      "sdt_lien_he": "0900000000",
+      "ghi_chu": "Đơn mẫu để thử xác nhận/hủy đơn.",
+      "tien_giam": 0,
+      "tong_tien": 690000,
+      "trang_thai": "cho_xac_nhan",
+      "ngay_tao": "2026-11-01 09:00:00",
+      "ngay_cap_nhat": "2026-11-01 09:00:00"
+    }
+  ],
+  "chi_tiet_don_hang": [
+    {
+      "id_don_hang": 1,
+      "id_san_pham": 1,
+      "ten_san_pham": "CATAN",
+      "don_gia": 850000,
+      "so_luong": 1
+    },
+    {
+      "id_don_hang": 1,
+      "id_san_pham": 4,
+      "ten_san_pham": "Codenames",
+      "don_gia": 450000,
+      "so_luong": 1
+    },
+    {
+      "id_don_hang": 2,
+      "id_san_pham": 3,
+      "ten_san_pham": "Dixit",
+      "don_gia": 690000,
+      "so_luong": 1
+    }
+  ],
+  "danh_gia": [
+    {
+      "id_don_hang": 1,
+      "id_san_pham": 1,
+      "so_sao": 5,
+      "noi_dung": "Đánh giá mẫu: trò chơi phù hợp cho buổi gặp mặt bạn bè.",
+      "ngay_danh_gia": "2026-11-02 10:00:00"
+    }
+  ]
+}

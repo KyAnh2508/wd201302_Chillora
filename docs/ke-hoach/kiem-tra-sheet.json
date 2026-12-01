@@ -1,0 +1,70 @@
+{
+  "native_url": "https://docs.google.com/spreadsheets/d/1K1lkZEoGHanks8Buw5ONzRJ6gIm1v-rwNVPdQltppPM/edit",
+  "tabs": 7,
+  "tasks_per_scenario": 59,
+  "required_per_scenario": 58,
+  "original_rows": 34,
+  "comparison_groups": 18,
+  "native_rows_match_source": true,
+  "native_summary_matches_expected": true,
+  "native_tables": [
+    {
+      "sheet": "2_NGUOI",
+      "tableId": "456580817",
+      "range": "A1:L60"
+    },
+    {
+      "sheet": "3_NGUOI",
+      "tableId": "435723506",
+      "range": "A1:L60"
+    }
+  ],
+  "initial_status": "Chưa cập nhật",
+  "deadline_set": false,
+  "xlsx_validation": "passed",
+  "local_visual_qa": [
+    {
+      "sheet": "HUONG_DAN",
+      "cells": 50,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "2_NGUOI",
+      "cells": 720,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "3_NGUOI",
+      "cells": 720,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "DOI_CHIEU",
+      "cells": 133,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "THEO_MODULE",
+      "cells": 66,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "DANH_SACH_GOC",
+      "cells": 175,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "TONG_HOP",
+      "cells": 48,
+      "badTokens": 0,
+      "clipped": []
+    }
+  ],
+  "native_browser_visual_qa": "unavailable; verified content/formulas/style metadata via API"
+}

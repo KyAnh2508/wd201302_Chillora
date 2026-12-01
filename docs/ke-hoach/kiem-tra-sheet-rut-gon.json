@@ -1,0 +1,38 @@
+{
+  "tabs": [
+    {
+      "name": "Chillora - 2 người",
+      "rows": 11,
+      "coveredTasks": 59,
+      "uniqueCoveredTasks": 59,
+      "viewUser": 1,
+      "viewAdmin": 1
+    },
+    {
+      "name": "Chillora - 3 người",
+      "rows": 14,
+      "coveredTasks": 59,
+      "uniqueCoveredTasks": 59,
+      "viewUser": 1,
+      "viewAdmin": 1
+    }
+  ],
+  "nativeValuesAndCheckboxesVerified": true,
+  "nativeFormulaErrors": 0,
+  "noOldRowsRemaining": true,
+  "localVisual": [
+    {
+      "sheet": "Chillora - 2 người",
+      "cells": 240,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "Chillora - 3 người",
+      "cells": 285,
+      "badTokens": 0,
+      "clipped": []
+    }
+  ],
+  "nativeBrowserVisual": "unavailable; verified native content/formulas/style via API"
+}

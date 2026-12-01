@@ -1,0 +1,493 @@
+// [GD1-ADMIN,T10] Phụ trách: Kỳ Anh | View quản trị; shell dùng template từ app/Views/admin, dữ liệu lấy qua API có phân quyền.
+const $ = (s) => document.querySelector(s),
+  esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) =>
+        ({
+          "&": "&amp;",
+          "<": "&lt;",
+          ">": "&gt;",
+          '"': "&quot;",
+          "'": "&#39;",
+        })[c],
+    ),
+  money = (n) =>
+    new Intl.NumberFormat("vi-VN", {
+      style: "currency",
+      currency: "VND",
+    }).format(n),
+  safeImg = (s) => {
+    if (typeof s !== "string") return "assets/placeholder.svg";
+    s = s.replace(/^\/assets\//, "assets/");
+    return (/^assets\/[\w./-]+$/.test(s) && !s.includes("..")) ||
+      /^https:\/\//.test(s)
+      ? esc(s)
+      : "assets/placeholder.svg";
+  };
+let user = null,
+  data = {
+    products: [],
+    categories: [],
+    orders: [],
+    customers: [],
+    coupons: [],
+  },
+  tab = "dashboard",
+  timer;
+const tabs = JSON.parse($("#admin-shell-template").dataset.tabs);
+const statuses = ["Chờ xác nhận", "Đã xác nhận", "Hoàn tất", "Đã hủy"];
+function status(s) {
+  return `<span class="status ${s === "Đã hủy" ? "cancel" : s === "Chờ xác nhận" ? "pending" : ""}">${esc(s)}</span>`;
+}
+function toast(msg) {
+  $("#toast").textContent = msg;
+  $("#toast").classList.add("show");
+  clearTimeout(timer);
+  timer = setTimeout(() => $("#toast").classList.remove("show"), 2800);
+}
+function modal(title, body) {
+  $("#dialogBody").innerHTML =
+    `<div class="dialog-head"><h2>${esc(title)}</h2><button class="icon-btn" data-act="close" aria-label="Đóng">×</button></div>${body}`;
+  if (!$("#dialog").open) $("#dialog").showModal();
+}
+function close() {
+  if ($("#dialog").open) $("#dialog").close();
+}
+// [T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng nhập Admin dùng cùng API /login và kiểm tra role.
+function login() {
+  close();
+  $("#root").innerHTML =
+    `<div class="admin-login"><div class="panel"><a href="index.html" class="brand"><img class="brand-image" src="assets/chillora-logo-original.png" alt="Chillora" width="204" height="52"></a><div class="eyebrow" style="margin-top:20px">Store management</div><h1>Đăng nhập quản trị</h1><p>Quản lý cửa hàng, sản phẩm và đơn hàng.</p><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" required autocomplete="current-password"></div><div class="error" id="formError"></div><button class="btn full">Đăng nhập</button></form><p style="margin-top:20px"><a href="index.html">← Về cửa hàng</a></p></div></div>`;
+  $("#loginForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try {
+      user = (
+        await api("/login", "POST", Object.fromEntries(new FormData(e.target)))
+      ).user;
+      if (user.role !== "admin") {
+        await api("/logout", "POST", {});
+        user = null;
+        throw Error("Tài khoản không có quyền quản trị");
+      }
+      await refresh();
+      shell();
+    } catch (err) {
+      $("#formError").textContent = err.message;
+    }
+  };
+}
+async function refresh() {
+  data = await api("/admin/data");
+}
+// [GD1-ADMIN] Phụ trách: Kỳ Anh | Clone template sidebar/topbar PHP rồi đưa nội dung tab vào #content.
+function shell() {
+  $("#root").innerHTML = $("#admin-shell-template").innerHTML;
+  document
+    .querySelectorAll(".sidebar [data-key]")
+    .forEach((b) => b.classList.toggle("active", b.dataset.key === tab));
+  $("#admin-current-section").textContent =
+    "Không gian quản trị / " + tabs.find((t) => t[0] === tab)[2];
+  $("#admin-current-user").textContent = user.name + " · Admin";
+  render();
+}
+
+function head(title, desc, button = "") {
+  return `<div class="section-head"><div><div class="eyebrow">Chillora Studio</div><h1>${title}</h1><p>${desc}</p></div>${button}</div>`;
+}
+function table(cols, rows) {
+  return `<div class="admin-tables"><table class="admin-table"><thead><tr>${cols.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.length ? rows.join("") : `<tr><td colspan="${cols.length}">Chưa có dữ liệu.</td></tr>`}</tbody></table></div>`;
+}
+function tr(...cells) {
+  return `<tr>${cells.map((c) => `<td>${c}</td>`).join("")}</tr>`;
+}
+function orderTable(o) {
+  return table(
+    ["Mã đơn", "Khách hàng", "Ngày tạo", "Tổng tiền", "Trạng thái", "Chi tiết"],
+    o.map((x) =>
+      tr(
+        esc(x.code),
+        esc(x.name),
+        esc(x.created.replace("T", " ")),
+        money(x.total),
+        status(x.status),
+        `<button class="btn small secondary" data-act="order" data-id="${x.id}">Xem</button>`,
+      ),
+    ),
+  );
+}
+
+function dashboard() {
+  const completed = data.orders
+      .filter((o) => o.status === "Hoàn tất")
+      .reduce((a, o) => a + o.total, 0),
+    pending = data.orders.filter((o) => o.status === "Chờ xác nhận").length,
+    active = data.products.filter((p) => p.active).length;
+  return (
+    head("Tổng quan", "Theo dõi hoạt động trên website Chillora.") +
+    `<div class="stats">${[
+      ["Giá trị đơn hoàn tất", money(completed), "Chỉ tính đơn hoàn tất"],
+      ["Đơn hàng", data.orders.length, pending + " chờ xác nhận"],
+      [
+        "Sản phẩm hiển thị",
+        active,
+        data.products.length + " sản phẩm trong hệ thống",
+      ],
+      ["Khách hàng", data.customers.length, "Tài khoản đã đăng ký"],
+    ]
+      .map(
+        ([l, v, t]) =>
+          `<div class="stat"><span>${l}</span><strong>${v}</strong><span>${t}</span></div>`,
+      )
+      .join(
+        "",
+      )}</div><div class="two-col"><section class="admin-section"><h2>Trạng thái đơn hàng</h2>${statuses
+      .map((s) => {
+        const n = data.orders.filter((o) => o.status === s).length;
+        return `<div class="bar-row"><span>${s}</span><div class="bar"><i style="width:${data.orders.length ? (100 * n) / data.orders.length : 0}%"></i></div><b>${n}</b></div>`;
+      })
+      .join(
+        "",
+      )}</section><section class="admin-section"><h2>Mã giảm giá</h2>${data.coupons.length ? data.coupons.map((c) => `<div class="order-row"><span><strong>${esc(c.code)}</strong><br><small>${c.type === "percent" ? c.value + "%" : money(c.value)} · ${c.used}/${c.limit || "∞"} lượt</small></span><span class="status ${c.active ? "" : "cancel"}">${c.active ? "Đang bật" : "Đã tắt"}</span></div>`).join("") : "<p>Chưa có mã giảm giá.</p>"}</section></div><section class="admin-section"><div class="section-head"><h2>Đơn hàng gần đây</h2><button class="text-btn" data-act="tab" data-key="orders">Xem tất cả</button></div>${orderTable(data.orders.slice(0, 6))}</section>`
+  );
+}
+
+// [T10] Phụ trách: Kỳ Anh | Danh sách sản phẩm từ /admin/data; form gửi thay đổi tới /admin/products.
+function products() {
+  return (
+    head(
+      "Sản phẩm",
+      "Quản lý thông tin, hình ảnh, giá và trạng thái hiển thị sản phẩm.",
+      '<button class="btn" data-act="new-product">+ Thêm sản phẩm</button>',
+    ) +
+    `<section class="admin-section"><div class="toolbar"><input id="productSearch" placeholder="Tìm tên sản phẩm..." style="max-width:330px"><span class="product-meta">${data.products.length} sản phẩm</span></div><div id="productTable">${productTable(data.products)}</div></section>`
+  );
+}
+function productTable(list) {
+  return table(
+    ["Sản phẩm", "Danh mục", "Giá", "Trạng thái", "Thao tác"],
+    list.map((p) =>
+      tr(
+        `<img src="${safeImg(p.image)}" alt=""><b>${esc(p.name)}</b>`,
+        esc(p.category_name),
+        money(p.price),
+        `<span class="status ${p.active ? "" : "cancel"}">${p.active ? "Đang hiển thị" : "Đã ẩn"}</span>`,
+        `<button class="btn small secondary" data-act="edit-product" data-id="${p.id}">Sửa</button>${p.active ? `<button class="text-btn" data-act="hide-product" data-id="${p.id}">Ẩn</button>` : ""}`,
+      ),
+    ),
+  );
+}
+
+// [T10] Phụ trách: Kỳ Anh | View danh mục; tác vụ sửa/xóa được xử lý tại ApiController.
+function categories() {
+  return (
+    head(
+      "Danh mục",
+      "Tổ chức bộ sưu tập board game.",
+      '<button class="btn" data-act="new-category">+ Thêm danh mục</button>',
+    ) +
+    `<section class="admin-section">${table(
+      ["Mã", "Tên", "Số sản phẩm", "Thao tác"],
+      data.categories.map((c) =>
+        tr(
+          esc(c.id),
+          esc(c.name),
+          data.products.filter((p) => p.category === c.id).length,
+          `<button class="btn small secondary" data-act="edit-category" data-id="${esc(c.id)}">Sửa</button><button class="text-btn" data-act="delete-category" data-id="${esc(c.id)}">Xóa</button>`,
+        ),
+      ),
+    )}</section>`
+  );
+}
+function orders() {
+  return (
+    head("Đơn hàng", "Theo dõi, xác nhận và cập nhật trạng thái đơn hàng.") +
+    `<section class="admin-section"><div class="toolbar"><input id="orderSearch" placeholder="Tìm mã đơn hoặc khách hàng..." style="max-width:350px"><select id="orderFilter"><option value="">Tất cả trạng thái</option>${statuses.map((s) => `<option>${s}</option>`).join("")}</select></div><div id="orderTable">${orderTable(data.orders)}</div></section>`
+  );
+}
+// [T10] Phụ trách: Kỳ Anh | View người dùng; nút khóa gọi API, không chỉ ẩn trên giao diện.
+function customers() {
+  return (
+    head("Khách hàng", "Quản lý trạng thái tài khoản khách hàng.") +
+    `<section class="admin-section">${table(
+      ["ID", "Họ tên", "Email", "Số đơn", "Trạng thái", "Thao tác"],
+      data.customers.map((c) =>
+        tr(
+          c.id,
+          esc(c.name),
+          esc(c.email),
+          data.orders.filter((o) => o.user_id === c.id).length,
+          c.active ? "Hoạt động" : "Đã khóa",
+          `<button class="btn small secondary" data-act="customer-toggle" data-id="${c.id}">${c.active ? "Khóa" : "Mở khóa"}</button>`,
+        ),
+      ),
+    )}</section>`
+  );
+}
+function coupons() {
+  return (
+    head(
+      "Mã giảm giá",
+      "Điều kiện giảm giá, thời hạn và số lượt sử dụng.",
+      '<button class="btn" data-act="new-coupon">+ Tạo mã giảm giá</button>',
+    ) +
+    `<section class="admin-section">${table(
+      ["Mã", "Mức giảm", "Đơn tối thiểu", "Đã dùng", "Trạng thái", "Thao tác"],
+      data.coupons.map((c) =>
+        tr(
+          `<strong>${esc(c.code)}</strong>`,
+          c.type === "percent"
+            ? c.value + "%" + (c.max ? " (tối đa " + money(c.max) + ")" : "")
+            : money(c.value),
+          money(c.min),
+          c.used + "/" + (c.limit || "∞"),
+          c.active ? "Đang bật" : "Đã tắt",
+          `<button class="btn small secondary" data-act="edit-coupon" data-id="${c.id}">Sửa</button><button class="text-btn" data-act="coupon-toggle" data-id="${c.id}">${c.active ? "Tắt" : "Bật"}</button>${c.ever_used ? "" : `<button class="text-btn" data-act="delete-coupon" data-id="${c.id}">Xóa</button>`}`,
+        ),
+      ),
+    )}</section>`
+  );
+}
+
+function render() {
+  $("#content").innerHTML = (
+    { dashboard, products, categories, orders, customers, coupons }[tab] ||
+    dashboard
+  )();
+  if (tab === "products")
+    $("#productSearch").oninput = (e) =>
+      ($("#productTable").innerHTML = productTable(
+        data.products.filter((p) =>
+          p.name.toLowerCase().includes(e.target.value.toLowerCase()),
+        ),
+      ));
+  if (tab === "orders") {
+    let update = () =>
+      ($("#orderTable").innerHTML = orderTable(
+        data.orders.filter(
+          (o) =>
+            (!$("#orderFilter").value ||
+              o.status === $("#orderFilter").value) &&
+            `${o.code} ${o.name}`
+              .toLowerCase()
+              .includes($("#orderSearch").value.toLowerCase()),
+        ),
+      ));
+    $("#orderSearch").oninput = update;
+    $("#orderFilter").onchange = update;
+  }
+}
+function input(name, label, val = "", type = "text", extra = "") {
+  return `<div class="field"><label for="a-${name}">${label}</label><input id="a-${name}" name="${name}" type="${type}" value="${esc(val)}" ${extra}></div>`;
+}
+function select(name, label, opts, value) {
+  return `<div class="field"><label for="a-${name}">${label}</label><select id="a-${name}" name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(value) === String(v) ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></div>`;
+}
+function submitForm(fn) {
+  $("#editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    const b = e.target.querySelector('button[type="submit"]');
+    b.disabled = true;
+    try {
+      await fn(Object.fromEntries(new FormData(e.target)));
+      await refresh();
+      close();
+      render();
+      toast("Đã lưu thay đổi");
+    } catch (err) {
+      $("#formError").textContent = err.message;
+      b.disabled = false;
+    }
+  };
+}
+
+// [T12,T16] Phụ trách theo phân công: Võ Dũng | Form thêm/sửa hiện dùng đường dẫn ảnh; xử lý upload file là phần còn lại.
+function productForm(p) {
+  p = p || {
+    active: 1,
+    price: 0,
+    min_players: 2,
+    max_players: 4,
+    minutes: 30,
+    age: 8,
+  };
+  if (!data.categories.length) {
+    toast("Hãy tạo danh mục trước");
+    return;
+  }
+  modal(
+    p.id ? "Sửa sản phẩm" : "Thêm sản phẩm",
+    `<form class="admin-form" id="editForm">${input("name", "Tên sản phẩm", p.name, "text", 'required maxlength="150"')}${select(
+      "category",
+      "Danh mục",
+      data.categories.map((c) => [c.id, c.name]),
+      p.category,
+    )}${input("price", "Giá bán (₫)", p.price, "number", 'min="0" max="9999999999" required')}${input("min_players", "Số người tối thiểu", p.min_players, "number", 'min="1" max="100" required')}${input("max_players", "Số người tối đa", p.max_players, "number", 'min="1" max="100" required')}${input("minutes", "Thời gian chơi (phút)", p.minutes, "number", 'min="1" max="10000" required')}${input("age", "Độ tuổi tối thiểu", p.age, "number", 'min="0" max="99" required')}${select(
+      "active",
+      "Trạng thái",
+      [
+        [1, "Đang hiển thị"],
+        [0, "Đã ẩn"],
+      ],
+      p.active,
+    )}<div class="wide">${input("image", "Đường dẫn ảnh (assets/ hoặc HTTPS)", p.image)}<p class="product-meta">Ví dụ: assets/catan.webp. Bỏ trống để dùng ảnh mặc định.</p><div class="field"><label for="a-description">Mô tả</label><textarea id="a-description" name="description" maxlength="3000" required>${esc(p.description)}</textarea></div><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu sản phẩm</button></div></form>`,
+  );
+  submitForm((d) =>
+    api("/admin/products", p.id ? "PUT" : "POST", {
+      ...d,
+      ...(p.id ? { id: p.id } : {}),
+    }),
+  );
+}
+function categoryForm(c) {
+  modal(
+    c ? "Sửa danh mục" : "Thêm danh mục",
+    `<form id="editForm">${c ? input("id", "Mã danh mục", c.id, "text", "readonly required") : '<p class="product-meta">Mã danh mục được tạo tự động.</p>'}${input("name", "Tên danh mục", c?.name, "text", 'required maxlength="100"')}<div class="error" id="formError"></div><button class="btn full" type="submit">Lưu danh mục</button></form>`,
+  );
+  submitForm((d) => api("/admin/categories", c ? "PUT" : "POST", d));
+}
+async function orderForm(id) {
+  const { order: o, items } = await api("/admin/orders/" + id);
+  const allowed = {
+    "Chờ xác nhận": ["Đã xác nhận", "Đã hủy"],
+    "Đã xác nhận": ["Hoàn tất", "Đã hủy"],
+    "Hoàn tất": [],
+    "Đã hủy": [],
+  };
+  modal(
+    "Đơn " + o.code,
+    `<p>${status(o.status)} · ${esc(o.created.replace("T", " "))}</p><div class="panel"><b>${esc(o.name)}</b><p>${esc(o.email)}<br>${esc(o.phone)}${o.note ? "<br>" + esc(o.note) : ""}</p>${items.map((i) => `<div class="order-row"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price * i.qty)}</b></div>`).join("")}${o.coupon ? `<p>Mã ${esc(o.coupon)} · Giảm ${money(o.discount)}</p>` : ""}<div class="total"><span>Tổng tiền</span><strong>${money(o.total)}</strong></div></div><form id="editForm" style="margin-top:15px">${select(
+      "status",
+      "Cập nhật trạng thái",
+      [o.status, ...allowed[o.status]].map((s) => [s, s]),
+      o.status,
+    )}<p class="product-meta">Đơn hoàn tất cho phép người mua đánh giá. Đơn hủy trả lại lượt dùng mã.</p><div class="error" id="formError"></div><button class="btn full" type="submit" ${allowed[o.status].length ? "" : "disabled"}>Cập nhật đơn hàng</button></form>`,
+  );
+  submitForm((d) => api("/admin/orders/" + id, "PUT", d));
+}
+function couponForm(c) {
+  c = c || {
+    code: "",
+    type: "percent",
+    value: 10,
+    min: 0,
+    max: 0,
+    limit: 0,
+    start: new Date().toISOString().slice(0, 16),
+    end: "2036-01-01T00:00",
+    active: 1,
+  };
+  modal(
+    c.id ? "Sửa mã giảm giá" : "Tạo mã giảm giá",
+    `<form class="admin-form" id="editForm">${input("code", "Mã giảm giá", c.code, "text", 'required maxlength="50" pattern="[A-Za-z0-9_-]+" ' + (c.ever_used ? "readonly" : ""))}${select(
+      "type",
+      "Loại giảm",
+      [
+        ["percent", "Phần trăm"],
+        ["fixed", "Số tiền"],
+      ],
+      c.type,
+    )}${input("value", "Giá trị giảm", c.value, "number", 'min="1" max="9999999999" required')}${input("min", "Giá trị đơn tối thiểu (₫)", c.min, "number", 'min="0" required')}${input("max", "Giảm tối đa (₫, 0 = không giới hạn)", c.max, "number", 'min="0" required')}${input("limit", "Giới hạn lượt (0 = không giới hạn)", c.limit, "number", 'min="0" required')}${input("start", "Bắt đầu", c.start, "datetime-local", "required")}${input("end", "Kết thúc", c.end, "datetime-local", "required")}${select(
+      "active",
+      "Trạng thái",
+      [
+        [1, "Đang bật"],
+        [0, "Đã tắt"],
+      ],
+      c.active,
+    )}<div class="wide"><p class="product-meta">Giảm tối đa chỉ áp dụng cho mã phần trăm. Mã đã dùng không được đổi tên hoặc xóa.</p><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu mã giảm giá</button></div></form>`,
+  );
+  submitForm((d) =>
+    api("/admin/coupons", c.id ? "PUT" : "POST", {
+      ...d,
+      ...(c.id ? { id: c.id } : {}),
+    }),
+  );
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-act]");
+  if (!b) return;
+  const a = b.dataset.act,
+    id = b.dataset.id;
+  try {
+    if (a === "close") close();
+    if (a === "tab") {
+      tab = b.dataset.key;
+      await refresh();
+      shell();
+    }
+    if (a === "logout") {
+      await api("/logout", "POST", {});
+      user = null;
+      login();
+    }
+    if (a === "new-product") productForm();
+    if (a === "edit-product")
+      productForm(data.products.find((p) => p.id === +id));
+    if (a === "hide-product" && confirm("Ẩn sản phẩm này khỏi cửa hàng?")) {
+      await api("/admin/products/" + id, "DELETE");
+      await refresh();
+      render();
+      toast("Đã ẩn sản phẩm");
+    }
+    if (a === "new-category") categoryForm();
+    if (a === "edit-category")
+      categoryForm(data.categories.find((c) => c.id === id));
+    if (a === "delete-category" && confirm("Xóa danh mục này?")) {
+      await api("/admin/categories/" + encodeURIComponent(id), "DELETE");
+      await refresh();
+      render();
+      toast("Đã xóa danh mục");
+    }
+    if (a === "order") await orderForm(id);
+    if (a === "new-coupon") couponForm();
+    if (a === "edit-coupon") couponForm(data.coupons.find((c) => c.id === +id));
+    if (a === "coupon-toggle") {
+      const c = data.coupons.find((c) => c.id === +id);
+      await api("/admin/coupons", "PUT", { ...c, active: c.active ? 0 : 1 });
+      await refresh();
+      render();
+      toast("Đã cập nhật mã giảm giá");
+    }
+    if (a === "delete-coupon" && confirm("Xóa mã chưa được sử dụng?")) {
+      await api("/admin/coupons/" + id, "DELETE");
+      await refresh();
+      render();
+      toast("Đã xóa mã");
+    }
+    if (a === "customer-toggle") {
+      const c = data.customers.find((c) => c.id === +id);
+      await api("/admin/customers/" + id, "PUT", { active: c.active ? 0 : 1 });
+      await refresh();
+      render();
+      toast("Đã cập nhật tài khoản");
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+});
+(async () => {
+  try {
+    user = (await api("/me")).user;
+    if (user?.role === "admin") {
+      await refresh();
+      shell();
+    } else login();
+  } catch (e) {
+    login();
+    toast(e.message);
+  }
+})();
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible" || !user) return;
+  try {
+    const current = (await api("/me")).user;
+    if (current?.role !== "admin") {
+      user = null;
+      login();
+    } else user = current;
+  } catch (e) {
+    toast(e.message);
+  }
+});

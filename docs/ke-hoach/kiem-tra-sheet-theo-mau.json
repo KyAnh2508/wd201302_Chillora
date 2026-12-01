@@ -1,0 +1,39 @@
+{
+  "template": "BeeStore / WD21302.xlsx",
+  "tabs": [
+    {
+      "name": "Chillora - 2 người",
+      "taskRows": 43,
+      "originalRows": 34,
+      "addedRows": 9,
+      "originalOrderPreserved": true,
+      "underlyingTaskCoverage": 59
+    },
+    {
+      "name": "Chillora - 3 người",
+      "taskRows": 43,
+      "originalRows": 34,
+      "addedRows": 9,
+      "originalOrderPreserved": true,
+      "underlyingTaskCoverage": 59
+    }
+  ],
+  "nativeContentVerified": true,
+  "nativeFormulaErrors": 0,
+  "oldRowsCleared": true,
+  "localVisual": [
+    {
+      "sheet": "Chillora - 2 người",
+      "cells": 595,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "Chillora - 3 người",
+      "cells": 607,
+      "badTokens": 0,
+      "clipped": []
+    }
+  ],
+  "nativeBrowserVisual": "unavailable; inspected native data, checkbox rules and formats via API"
+}

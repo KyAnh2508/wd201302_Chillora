@@ -1,0 +1,17 @@
+# Cấu hình riêng, bản dự phòng hai người và dữ liệu thực không đưa lên repo.
+/app/config.php
+/backups/
+# Sơ đồ giữ trên máy, không đưa lên GitHub theo yêu cầu.
+/tai-lieu-so-do/
+*.drawio
+/vendor/
+/node_modules/
+/.env
+/.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+/storage/
+/assets/uploads/
+!/assets/uploads/.gitkeep

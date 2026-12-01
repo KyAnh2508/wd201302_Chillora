@@ -1,0 +1,4 @@
+<?php
+// [GD1-USER] Phụ trách: Kỳ Anh | Footer dùng chung, không lặp ở từng màn.
+?>
+<footer><div class="footer-grid"><div><a class="brand" href="#home"><img class="brand-image" src="assets/chillora-logo-original.png" alt="Chillora" width="204" height="52"></a><p>Những trò chơi hay.<br>Những khoảnh khắc đáng nhớ.</p></div><div><h4>Khám phá</h4><a href="#shop">Tất cả trò chơi</a><a href="#shop?new=1">Sản phẩm mới</a><a href="#about">Câu chuyện của chúng tôi</a></div><div><h4>Hỗ trợ</h4><a href="#track">Tra cứu đơn hàng</a><a href="#account">Tài khoản</a><a href="admin.html">Trang quản trị</a></div><div><h4>Chillora Studio</h4><p>Dự án cửa hàng board game<br>Thiết kế tại Việt Nam.</p></div></div><div class="footer-bottom">© 2026 Chillora · Website demo thương mại điện tử <span>Made for the table.</span></div></footer>

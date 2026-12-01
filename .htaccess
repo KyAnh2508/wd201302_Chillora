@@ -1,0 +1,10 @@
+# [GD1-LAYOUT] Phụ trách: Kỳ Anh — ưu tiên entry PHP và giữ URL cũ dùng được.
+DirectoryIndex index.php index.html
+RewriteEngine On
+RewriteRule (^|/)\.git(?:/|$) - [F,L]
+RewriteRule ^backups(?:/|$) - [F,L]
+RewriteRule ^index\.html$ index.php [L]
+RewriteRule ^admin\.html$ admin.php [L]
+RewriteCond %{REQUEST_URI} ^(.*)/admin/$
+RewriteRule ^admin/$ %1/admin.php [R=302,L]
+RewriteRule ^admin$ admin.php [L]

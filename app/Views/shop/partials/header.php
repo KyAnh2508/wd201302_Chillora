@@ -1,0 +1,4 @@
+<?php
+// [GD1-USER] Phụ trách: Kỳ Anh | Header/menu dùng chung; giữ các ID mà shop.js gắn sự kiện.
+?>
+<div class="announcement">CHILLORA &nbsp; / &nbsp; GOOD GAMES, GOOD COMPANY</div><header class="header"><a class="brand" href="#home"><img class="brand-image" src="assets/chillora-logo-original.png" alt="Chillora" width="204" height="52"></a><nav><a href="#home">Trang chủ</a><a href="#shop">Cửa hàng</a><a href="#shop?new=1">Mới về</a><a href="#about">Về chúng tôi</a></nav><div class="header-tools"><button class="icon-btn" id="searchBtn" aria-label="Tìm kiếm">⌕</button><button class="icon-btn" id="accountBtn" aria-label="Tài khoản">♙</button><button class="icon-btn" id="wishBtn" aria-label="Yêu thích">♡</button><button class="cart-btn" id="cartBtn">Giỏ hàng <span id="cartCount">0</span></button></div></header>

@@ -1,0 +1,2771 @@
+{
+  "version": 4,
+  "originalRows": 34,
+  "addedRows": 9,
+  "spreadsheetId": "1bFsvukilszKqc2mA5bzLlkzaR7yYXvfYeM6lg_SGEc0",
+  "sourceOfTruth": "CV-CAN-LAM.md",
+  "sheets": [
+    {
+      "title": "Chillora - 2 người",
+      "sheetId": 520072768,
+      "two": true,
+      "groups": [
+        {
+          "stage": "GĐ 2",
+          "content": "Tạo GitHub",
+          "label": "Tạo repo, khung MVC, .gitignore, .htaccess; push main",
+          "children": [
+            "G2-01"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 1,
+          "added": false,
+          "row": 5
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Code kết nối DB",
+          "label": "Viết class Database kết nối PDO",
+          "children": [
+            "G2-02",
+            "G2-04",
+            "G2-05"
+          ],
+          "owner": "Võ Dũng",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 2,
+          "added": false,
+          "row": 6
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "GitHub Workflow",
+          "label": "Kéo main, tạo branch",
+          "children": [
+            "G2-03"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 3,
+          "added": false,
+          "row": 7
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Product",
+          "children": [
+            "G2-06"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 4,
+          "added": false,
+          "row": 8
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Category",
+          "children": [
+            "G2-07"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 5,
+          "added": false,
+          "row": 9
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho User",
+          "children": [
+            "G2-08"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 6,
+          "added": false,
+          "row": 10
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Cart",
+          "children": [
+            "G2-09"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 7,
+          "added": false,
+          "row": 11
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Order",
+          "children": [
+            "G2-10"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 8,
+          "added": false,
+          "row": 12
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model cho OrderDetail",
+          "children": [
+            "G2-11"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 9,
+          "added": false,
+          "row": 13
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho mã giảm giá",
+          "children": [
+            "G2-12"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 14
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho đánh giá",
+          "children": [
+            "G2-13"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 15
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Lấy dữ liệu Product",
+          "label": "Lấy chi tiết, lấy theo danh mục",
+          "children": [
+            "G2-14"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 10,
+          "added": false,
+          "row": 16
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Lấy dữ liệu Product",
+          "label": "Tìm kiếm, lọc sản phẩm",
+          "children": [
+            "G2-15"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 11,
+          "added": false,
+          "row": 17
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang chủ",
+          "children": [
+            "G2-16",
+            "G2-21"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 12,
+          "added": false,
+          "row": 18
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang chi tiết",
+          "children": [
+            "G2-17",
+            "G3-19"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 13,
+          "added": false,
+          "row": 19
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang Admin",
+          "children": [
+            "G2-19",
+            "G2-20",
+            "G2-32",
+            "G3-09"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 14,
+          "added": false,
+          "row": 20
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang sản phẩm",
+          "children": [
+            "G2-18"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 15,
+          "added": false,
+          "row": 21
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng thêm",
+          "label": "Thêm Product, xử lý file ảnh",
+          "children": [
+            "G2-22"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 16,
+          "added": false,
+          "row": 22
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng thêm",
+          "label": "Thêm Category",
+          "children": [
+            "G2-25"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 23
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng ký",
+          "label": "Đăng ký",
+          "children": [
+            "G2-28"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 17,
+          "added": false,
+          "row": 24
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng xóa",
+          "label": "Xóa/ẩn Product, xử lý file ảnh",
+          "children": [
+            "G2-24"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 18,
+          "added": false,
+          "row": 25
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng xóa",
+          "label": "Xóa Category",
+          "children": [
+            "G2-27"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 19,
+          "added": false,
+          "row": 26
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng sửa",
+          "label": "Sửa Product, xử lý file ảnh",
+          "children": [
+            "G2-23"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 20,
+          "added": false,
+          "row": 27
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng sửa",
+          "label": "Sửa Category",
+          "children": [
+            "G2-26"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 21,
+          "added": false,
+          "row": 28
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng nhập",
+          "label": "Đăng nhập, phân quyền",
+          "children": [
+            "G2-29"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 22,
+          "added": false,
+          "row": 29
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng xuất",
+          "label": "Đăng xuất",
+          "children": [
+            "G2-30"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 23,
+          "added": false,
+          "row": 30
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Quản lý người dùng",
+          "label": "Xem, khóa/mở tài khoản",
+          "children": [
+            "G2-31"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 31
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Giỏ hàng với session PHP",
+          "label": "Thêm sản phẩm vào giỏ",
+          "children": [
+            "G3-01"
+          ],
+          "owner": "Võ Dũng",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 24,
+          "added": false,
+          "row": 32
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Giỏ hàng với session PHP",
+          "label": "Tăng/giảm số lượng, xóa sản phẩm",
+          "children": [
+            "G3-02"
+          ],
+          "owner": "Võ Dũng",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 25,
+          "added": false,
+          "row": 33
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Lưu giỏ hàng MySQL",
+          "label": "Lưu, gộp giỏ khi đăng nhập",
+          "children": [
+            "G3-03"
+          ],
+          "owner": "Võ Dũng",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 34
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Viết hàm View",
+          "label": "View giỏ hàng",
+          "children": [
+            "G3-04"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 35
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Trang đặt hàng",
+          "label": "Hiển thị sản phẩm, thông tin người đặt",
+          "children": [
+            "G3-05",
+            "G3-08"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 26,
+          "added": false,
+          "row": 36
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Mã giảm giá",
+          "label": "Áp mã, kiểm tra và quản lý mã",
+          "children": [
+            "G3-07",
+            "G3-10"
+          ],
+          "owner": "Võ Dũng",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 37
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Tạo đơn hàng",
+          "label": "Tạo đơn hàng, kiểm tra điều kiện",
+          "children": [
+            "G3-06",
+            "G3-11",
+            "G3-12",
+            "G3-14"
+          ],
+          "owner": "Võ Dũng",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 27,
+          "added": false,
+          "row": 38
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Xem lịch sử đơn hàng",
+          "label": "Hiển thị lịch sử đơn ở User",
+          "children": [
+            "G3-13"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 28,
+          "added": false,
+          "row": 39
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Xem đơn hàng",
+          "label": "Hiển thị thông tin đơn ở Admin",
+          "children": [
+            "G3-15"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 29,
+          "added": false,
+          "row": 40
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Quản lý đơn hàng",
+          "label": "Xác nhận, hoàn tất, hủy đơn",
+          "children": [
+            "G3-16"
+          ],
+          "owner": "Võ Dũng",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 41
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Đánh giá sản phẩm",
+          "label": "Đánh giá, sửa đánh giá sau mua",
+          "children": [
+            "G3-17",
+            "G3-18",
+            "G3-22"
+          ],
+          "owner": "Võ Dũng",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 42
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Kiểm thử",
+          "label": "Kiểm thử trang User",
+          "children": [
+            "G3-20",
+            "G3-23"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 30,
+          "added": false,
+          "row": 43
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Kiểm thử",
+          "label": "Kiểm thử trang Admin",
+          "children": [
+            "G3-21"
+          ],
+          "owner": "Võ Dũng",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 31,
+          "added": false,
+          "row": 44
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Triển khai dự án",
+          "label": "Đóng gói chạy XAMPP",
+          "children": [
+            "G3-24",
+            "G3-27"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 32,
+          "added": false,
+          "row": 45
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Viết document",
+          "label": "Viết document chương 4, 5, 6",
+          "children": [
+            "G3-25"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "16",
+          "done": false,
+          "preserved": {},
+          "originalRow": 33,
+          "added": false,
+          "row": 46
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Làm slide báo cáo",
+          "label": "Làm slide báo cáo",
+          "children": [
+            "G3-26"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "16",
+          "done": false,
+          "preserved": {},
+          "originalRow": 34,
+          "added": false,
+          "row": 47
+        }
+      ],
+      "rows": [
+        [
+          "BẢNG THEO DÕI TIẾN ĐỘ THỰC HIỆN DỰ ÁN CHILLORA"
+        ],
+        [
+          "Dự án: Website bán Board Game Chillora — 2 thành viên"
+        ],
+        [
+          "Chi tiết: backups/CV-CAN-LAM-2-NGUOI.md"
+        ],
+        [
+          "Buổi",
+          "Giai đoạn",
+          "Nội dung",
+          "Nhiệm vụ cụ thể",
+          "Phụ trách chính",
+          "Hoàn thành",
+          "Deadline",
+          "Trạng thái (Nhóm trưởng)",
+          "Tiến độ (Nhóm trưởng)",
+          "Deadline (Nếu fix bug)",
+          " ",
+          "Ghi chú & Đánh giá của GV"
+        ],
+        [
+          "7",
+          "GĐ 2",
+          "Tạo GitHub",
+          "Tạo repo, khung MVC, .gitignore, .htaccess; push main",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Code kết nối DB",
+          "Viết class Database kết nối PDO",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "GitHub Workflow",
+          "Kéo main, tạo branch",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "8",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Product",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho User",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Cart",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Order",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model cho OrderDetail",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho mã giảm giá",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho đánh giá",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Lấy dữ liệu Product",
+          "Lấy chi tiết, lấy theo danh mục",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Lấy dữ liệu Product",
+          "Tìm kiếm, lọc sản phẩm",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "9",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang chủ",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang chi tiết",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang Admin",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang sản phẩm",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "10",
+          "GĐ 2",
+          "Viết tính năng thêm",
+          "Thêm Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng thêm",
+          "Thêm Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng ký",
+          "Đăng ký",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng xóa",
+          "Xóa/ẩn Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng xóa",
+          "Xóa Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "11",
+          "GĐ 2",
+          "Viết tính năng sửa",
+          "Sửa Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng sửa",
+          "Sửa Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng nhập",
+          "Đăng nhập, phân quyền",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng xuất",
+          "Đăng xuất",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Quản lý người dùng",
+          "Xem, khóa/mở tài khoản",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "13",
+          "GĐ 3",
+          "Giỏ hàng với session PHP",
+          "Thêm sản phẩm vào giỏ",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Giỏ hàng với session PHP",
+          "Tăng/giảm số lượng, xóa sản phẩm",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Lưu giỏ hàng MySQL",
+          "Lưu, gộp giỏ khi đăng nhập",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Viết hàm View",
+          "View giỏ hàng",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Trang đặt hàng",
+          "Hiển thị sản phẩm, thông tin người đặt",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Mã giảm giá",
+          "Áp mã, kiểm tra và quản lý mã",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "14",
+          "GĐ 3",
+          "Tạo đơn hàng",
+          "Tạo đơn hàng, kiểm tra điều kiện",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Xem lịch sử đơn hàng",
+          "Hiển thị lịch sử đơn ở User",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Xem đơn hàng",
+          "Hiển thị thông tin đơn ở Admin",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Quản lý đơn hàng",
+          "Xác nhận, hoàn tất, hủy đơn",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Đánh giá sản phẩm",
+          "Đánh giá, sửa đánh giá sau mua",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "15",
+          "GĐ 3",
+          "Kiểm thử",
+          "Kiểm thử trang User",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Kiểm thử",
+          "Kiểm thử trang Admin",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Triển khai dự án",
+          "Đóng gói chạy XAMPP",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "16",
+          "GĐ 3",
+          "Viết document",
+          "Viết document chương 4, 5, 6",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Làm slide báo cáo",
+          "Làm slide báo cáo",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [],
+        [],
+        [],
+        [
+          "BẢNG PHÂN CÔNG NHIỆM VỤ THÀNH VIÊN"
+        ],
+        [
+          "Chi tiết từng việc giữ trong CV-CAN-LAM.md; gom dòng không đổi người phụ trách."
+        ],
+        [],
+        [
+          "STT",
+          "Họ và tên",
+          "MSSV",
+          "Vai trò trong nhóm",
+          "Mảng phụ trách chính",
+          "Nhiệm vụ Giai đoạn 1",
+          "Nhiệm vụ Giai đoạn 2",
+          "Nhiệm vụ Giai đoạn 3",
+          "Tỷ lệ đóng góp (%)"
+        ],
+        [
+          1,
+          "Kỳ Anh",
+          "",
+          "Frontend, tích hợp",
+          "Giao diện User/Admin",
+          "",
+          "Git; View User, View Admin.",
+          "Ghép chức năng; test UI; đóng gói; document, slide.",
+          ""
+        ],
+        [
+          2,
+          "Võ Dũng",
+          "",
+          "Backend",
+          "Toàn bộ backend",
+          "",
+          "CSDL/MVC; backend hệ thống.",
+          "Giỏ, đơn, mã giảm, đánh giá; test backend.",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "TỔNG CỘNG:",
+          ""
+        ]
+      ],
+      "end": 47,
+      "footerTitle": 51,
+      "footerHeader": 54,
+      "first": 55,
+      "last": 56,
+      "total": 57,
+      "people": [
+        "Kỳ Anh",
+        "Võ Dũng"
+      ],
+      "merges": [
+        "A1:L1",
+        "A2:L2",
+        "A3:L3",
+        "A51:L51",
+        "A52:L52",
+        "A5:A7",
+        "A8:A17",
+        "A18:A21",
+        "A22:A26",
+        "A27:A31",
+        "A32:A37",
+        "A38:A42",
+        "A43:A45",
+        "A46:A47"
+      ]
+    },
+    {
+      "title": "Chillora - 3 người",
+      "sheetId": 1478788575,
+      "two": false,
+      "groups": [
+        {
+          "stage": "GĐ 2",
+          "content": "Tạo GitHub",
+          "label": "Tạo repo, khung MVC, .gitignore, .htaccess; push main",
+          "children": [
+            "G2-01"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 1,
+          "added": false,
+          "row": 5
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Code kết nối DB",
+          "label": "Viết class Database kết nối PDO",
+          "children": [
+            "G2-02",
+            "G2-04",
+            "G2-05"
+          ],
+          "owner": "Võ Dũng",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 2,
+          "added": false,
+          "row": 6
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "GitHub Workflow",
+          "label": "Kéo main, tạo branch",
+          "children": [
+            "G2-03"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "7",
+          "done": false,
+          "preserved": {},
+          "originalRow": 3,
+          "added": false,
+          "row": 7
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Product",
+          "children": [
+            "G2-06"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 4,
+          "added": false,
+          "row": 8
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Category",
+          "children": [
+            "G2-07"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 5,
+          "added": false,
+          "row": 9
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho User",
+          "children": [
+            "G2-08"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 6,
+          "added": false,
+          "row": 10
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Cart",
+          "children": [
+            "G2-09"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 7,
+          "added": false,
+          "row": 11
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho Order",
+          "children": [
+            "G2-10"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 8,
+          "added": false,
+          "row": 12
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model cho OrderDetail",
+          "children": [
+            "G2-11"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 9,
+          "added": false,
+          "row": 13
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho mã giảm giá",
+          "children": [
+            "G2-12"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 14
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết Model, Controller",
+          "label": "Viết Model, Controller cho đánh giá",
+          "children": [
+            "G2-13"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 15
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Lấy dữ liệu Product",
+          "label": "Lấy chi tiết, lấy theo danh mục",
+          "children": [
+            "G2-14"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 10,
+          "added": false,
+          "row": 16
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Lấy dữ liệu Product",
+          "label": "Tìm kiếm, lọc sản phẩm",
+          "children": [
+            "G2-15"
+          ],
+          "owner": "Võ Dũng",
+          "session": "8",
+          "done": false,
+          "preserved": {},
+          "originalRow": 11,
+          "added": false,
+          "row": 17
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang chủ",
+          "children": [
+            "G2-16",
+            "G2-21"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 12,
+          "added": false,
+          "row": 18
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang chi tiết",
+          "children": [
+            "G2-17",
+            "G3-19"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 13,
+          "added": false,
+          "row": 19
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang Admin",
+          "children": [
+            "G2-19",
+            "G2-20",
+            "G2-32",
+            "G3-09"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 14,
+          "added": false,
+          "row": 20
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết hàm View",
+          "label": "View trang sản phẩm",
+          "children": [
+            "G2-18"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "9",
+          "done": false,
+          "preserved": {},
+          "originalRow": 15,
+          "added": false,
+          "row": 21
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng thêm",
+          "label": "Thêm Product, xử lý file ảnh",
+          "children": [
+            "G2-22"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 16,
+          "added": false,
+          "row": 22
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng thêm",
+          "label": "Thêm Category",
+          "children": [
+            "G2-25"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 23
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng ký",
+          "label": "Đăng ký",
+          "children": [
+            "G2-28"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 17,
+          "added": false,
+          "row": 24
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng xóa",
+          "label": "Xóa/ẩn Product, xử lý file ảnh",
+          "children": [
+            "G2-24"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 18,
+          "added": false,
+          "row": 25
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng xóa",
+          "label": "Xóa Category",
+          "children": [
+            "G2-27"
+          ],
+          "owner": "Võ Dũng",
+          "session": "10",
+          "done": false,
+          "preserved": {},
+          "originalRow": 19,
+          "added": false,
+          "row": 26
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng sửa",
+          "label": "Sửa Product, xử lý file ảnh",
+          "children": [
+            "G2-23"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 20,
+          "added": false,
+          "row": 27
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng sửa",
+          "label": "Sửa Category",
+          "children": [
+            "G2-26"
+          ],
+          "owner": "Võ Dũng",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 21,
+          "added": false,
+          "row": 28
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng nhập",
+          "label": "Đăng nhập, phân quyền",
+          "children": [
+            "G2-29"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 22,
+          "added": false,
+          "row": 29
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Viết tính năng đăng xuất",
+          "label": "Đăng xuất",
+          "children": [
+            "G2-30"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": 23,
+          "added": false,
+          "row": 30
+        },
+        {
+          "stage": "GĐ 2",
+          "content": "Quản lý người dùng",
+          "label": "Xem, khóa/mở tài khoản",
+          "children": [
+            "G2-31"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "11",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 31
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Giỏ hàng với session PHP",
+          "label": "Thêm sản phẩm vào giỏ",
+          "children": [
+            "G3-01"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 24,
+          "added": false,
+          "row": 32
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Giỏ hàng với session PHP",
+          "label": "Tăng/giảm số lượng, xóa sản phẩm",
+          "children": [
+            "G3-02"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 25,
+          "added": false,
+          "row": 33
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Lưu giỏ hàng MySQL",
+          "label": "Lưu, gộp giỏ khi đăng nhập",
+          "children": [
+            "G3-03"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 34
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Viết hàm View",
+          "label": "View giỏ hàng",
+          "children": [
+            "G3-04"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 35
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Trang đặt hàng",
+          "label": "Hiển thị sản phẩm, thông tin người đặt",
+          "children": [
+            "G3-05",
+            "G3-08"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": 26,
+          "added": false,
+          "row": 36
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Mã giảm giá",
+          "label": "Áp mã, kiểm tra và quản lý mã",
+          "children": [
+            "G3-07",
+            "G3-10"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "13",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 37
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Tạo đơn hàng",
+          "label": "Tạo đơn hàng, kiểm tra điều kiện",
+          "children": [
+            "G3-06",
+            "G3-11",
+            "G3-12",
+            "G3-14"
+          ],
+          "owner": "Võ Dũng",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 27,
+          "added": false,
+          "row": 38
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Xem lịch sử đơn hàng",
+          "label": "Hiển thị lịch sử đơn ở User",
+          "children": [
+            "G3-13"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 28,
+          "added": false,
+          "row": 39
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Xem đơn hàng",
+          "label": "Hiển thị thông tin đơn ở Admin",
+          "children": [
+            "G3-15"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": 29,
+          "added": false,
+          "row": 40
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Quản lý đơn hàng",
+          "label": "Xác nhận, hoàn tất, hủy đơn",
+          "children": [
+            "G3-16"
+          ],
+          "owner": "Võ Dũng",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 41
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Đánh giá sản phẩm",
+          "label": "Đánh giá, sửa đánh giá sau mua",
+          "children": [
+            "G3-17",
+            "G3-18",
+            "G3-22"
+          ],
+          "owner": "Tuấn Kiệt",
+          "session": "14",
+          "done": false,
+          "preserved": {},
+          "originalRow": null,
+          "added": true,
+          "row": 42
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Kiểm thử",
+          "label": "Kiểm thử trang User",
+          "children": [
+            "G3-20",
+            "G3-23"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 30,
+          "added": false,
+          "row": 43
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Kiểm thử",
+          "label": "Kiểm thử trang Admin",
+          "children": [
+            "G3-21"
+          ],
+          "owner": "Võ Dũng",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 31,
+          "added": false,
+          "row": 44
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Triển khai dự án",
+          "label": "Đóng gói chạy XAMPP",
+          "children": [
+            "G3-24",
+            "G3-27"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "15",
+          "done": false,
+          "preserved": {},
+          "originalRow": 32,
+          "added": false,
+          "row": 45
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Viết document",
+          "label": "Viết document chương 4, 5, 6",
+          "children": [
+            "G3-25"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "16",
+          "done": false,
+          "preserved": {},
+          "originalRow": 33,
+          "added": false,
+          "row": 46
+        },
+        {
+          "stage": "GĐ 3",
+          "content": "Làm slide báo cáo",
+          "label": "Làm slide báo cáo",
+          "children": [
+            "G3-26"
+          ],
+          "owner": "Kỳ Anh",
+          "session": "16",
+          "done": false,
+          "preserved": {},
+          "originalRow": 34,
+          "added": false,
+          "row": 47
+        }
+      ],
+      "rows": [
+        [
+          "BẢNG THEO DÕI TIẾN ĐỘ THỰC HIỆN DỰ ÁN CHILLORA"
+        ],
+        [
+          "Dự án: Website bán Board Game Chillora — 3 thành viên"
+        ],
+        [
+          "Chi tiết theo từng người: CV-CAN-LAM.md"
+        ],
+        [
+          "Buổi",
+          "Giai đoạn",
+          "Nội dung",
+          "Nhiệm vụ cụ thể",
+          "Phụ trách chính",
+          "Hoàn thành",
+          "Deadline",
+          "Trạng thái (Nhóm trưởng)",
+          "Tiến độ (Nhóm trưởng)",
+          "Deadline (Nếu fix bug)",
+          " ",
+          "Ghi chú & Đánh giá của GV"
+        ],
+        [
+          "7",
+          "GĐ 2",
+          "Tạo GitHub",
+          "Tạo repo, khung MVC, .gitignore, .htaccess; push main",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Code kết nối DB",
+          "Viết class Database kết nối PDO",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "GitHub Workflow",
+          "Kéo main, tạo branch",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "8",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Product",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho User",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Cart",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho Order",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model cho OrderDetail",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho mã giảm giá",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết Model, Controller",
+          "Viết Model, Controller cho đánh giá",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Lấy dữ liệu Product",
+          "Lấy chi tiết, lấy theo danh mục",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Lấy dữ liệu Product",
+          "Tìm kiếm, lọc sản phẩm",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "9",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang chủ",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang chi tiết",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang Admin",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết hàm View",
+          "View trang sản phẩm",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "10",
+          "GĐ 2",
+          "Viết tính năng thêm",
+          "Thêm Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng thêm",
+          "Thêm Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng ký",
+          "Đăng ký",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng xóa",
+          "Xóa/ẩn Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng xóa",
+          "Xóa Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "11",
+          "GĐ 2",
+          "Viết tính năng sửa",
+          "Sửa Product, xử lý file ảnh",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng sửa",
+          "Sửa Category",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng nhập",
+          "Đăng nhập, phân quyền",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Viết tính năng đăng xuất",
+          "Đăng xuất",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 2",
+          "Quản lý người dùng",
+          "Xem, khóa/mở tài khoản",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "13",
+          "GĐ 3",
+          "Giỏ hàng với session PHP",
+          "Thêm sản phẩm vào giỏ",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Giỏ hàng với session PHP",
+          "Tăng/giảm số lượng, xóa sản phẩm",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Lưu giỏ hàng MySQL",
+          "Lưu, gộp giỏ khi đăng nhập",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Viết hàm View",
+          "View giỏ hàng",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Trang đặt hàng",
+          "Hiển thị sản phẩm, thông tin người đặt",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Mã giảm giá",
+          "Áp mã, kiểm tra và quản lý mã",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "14",
+          "GĐ 3",
+          "Tạo đơn hàng",
+          "Tạo đơn hàng, kiểm tra điều kiện",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Xem lịch sử đơn hàng",
+          "Hiển thị lịch sử đơn ở User",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Xem đơn hàng",
+          "Hiển thị thông tin đơn ở Admin",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Quản lý đơn hàng",
+          "Xác nhận, hoàn tất, hủy đơn",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Đánh giá sản phẩm",
+          "Đánh giá, sửa đánh giá sau mua",
+          "Tuấn Kiệt",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "15",
+          "GĐ 3",
+          "Kiểm thử",
+          "Kiểm thử trang User",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Kiểm thử",
+          "Kiểm thử trang Admin",
+          "Võ Dũng",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Triển khai dự án",
+          "Đóng gói chạy XAMPP",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "16",
+          "GĐ 3",
+          "Viết document",
+          "Viết document chương 4, 5, 6",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [
+          "",
+          "GĐ 3",
+          "Làm slide báo cáo",
+          "Làm slide báo cáo",
+          "Kỳ Anh",
+          0,
+          "",
+          "",
+          "",
+          "",
+          "",
+          ""
+        ],
+        [],
+        [],
+        [],
+        [
+          "BẢNG PHÂN CÔNG NHIỆM VỤ THÀNH VIÊN"
+        ],
+        [
+          "Chi tiết từng việc giữ trong CV-CAN-LAM.md; gom dòng không đổi người phụ trách."
+        ],
+        [],
+        [
+          "STT",
+          "Họ và tên",
+          "MSSV",
+          "Vai trò trong nhóm",
+          "Mảng phụ trách chính",
+          "Nhiệm vụ Giai đoạn 1",
+          "Nhiệm vụ Giai đoạn 2",
+          "Nhiệm vụ Giai đoạn 3",
+          "Tỷ lệ đóng góp (%)"
+        ],
+        [
+          1,
+          "Kỳ Anh",
+          "",
+          "Frontend, tích hợp",
+          "Giao diện User/Admin",
+          "",
+          "Git; View User, View Admin.",
+          "Ghép chức năng; test UI; đóng gói; document, slide.",
+          ""
+        ],
+        [
+          2,
+          "Võ Dũng",
+          "",
+          "Backend",
+          "Core, Catalog, Order",
+          "",
+          "CSDL/MVC; backend Catalog/Order.",
+          "Đơn hàng; test Catalog/Order.",
+          ""
+        ],
+        [
+          3,
+          "Tuấn Kiệt",
+          "",
+          "Backend",
+          "User, Cart, Coupon, Review",
+          "",
+          "Backend User/Auth/Cart/Coupon/Review.",
+          "Giỏ, mã giảm, đánh giá; test module phụ trách.",
+          ""
+        ],
+        [
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "",
+          "TỔNG CỘNG:",
+          ""
+        ]
+      ],
+      "end": 47,
+      "footerTitle": 51,
+      "footerHeader": 54,
+      "first": 55,
+      "last": 57,
+      "total": 58,
+      "people": [
+        "Kỳ Anh",
+        "Võ Dũng",
+        "Tuấn Kiệt"
+      ],
+      "merges": [
+        "A1:L1",
+        "A2:L2",
+        "A3:L3",
+        "A51:L51",
+        "A52:L52",
+        "A5:A7",
+        "A8:A17",
+        "A18:A21",
+        "A22:A26",
+        "A27:A31",
+        "A32:A37",
+        "A38:A42",
+        "A43:A45",
+        "A46:A47"
+      ]
+    }
+  ]
+}

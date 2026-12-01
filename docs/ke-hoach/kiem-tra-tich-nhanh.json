@@ -1,0 +1,31 @@
+{
+  "sheet": "https://docs.google.com/spreadsheets/d/1bFsvukilszKqc2mA5bzLlkzaR7yYXvfYeM6lg_SGEc0/edit",
+  "tabs": 2,
+  "rowsPerTab": 59,
+  "nativeCheckboxesPerTab": 59,
+  "requiredAllocation3": {
+    "Kỳ Anh": 21,
+    "Võ Dũng": 21,
+    "Tuấn Kiệt": 16
+  },
+  "labelsMatchTasks": true,
+  "allCheckboxesInitiallyFalse": true,
+  "localPreview": [
+    {
+      "sheet": "Chillora - 2 người",
+      "cells": 807,
+      "badTokens": 0,
+      "clipped": []
+    },
+    {
+      "sheet": "Chillora - 3 người",
+      "cells": 819,
+      "badTokens": 0,
+      "clipped": []
+    }
+  ],
+  "gitDocument": "CV-CAN-LAM.md",
+  "githubWrite": "blocked_403_resource_not_accessible_by_integration",
+  "gitCredentialAvailable": false,
+  "backupExcludedFromGit": true
+}
