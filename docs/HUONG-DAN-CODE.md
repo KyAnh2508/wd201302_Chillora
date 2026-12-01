@@ -1,6 +1,6 @@
 # Hướng dẫn code Chillora — Kỳ Anh, Võ Dũng, Tuấn Kiệt
 
-> Phân công nhiệm vụ hiện tại xem [CV-CAN-LAM.md](../CV-CAN-LAM.md). Các bảng/nhãn phân công cũ trong hướng dẫn này là tài liệu bàn giao trước khi cân lại công việc.
+> Phân công nhiệm vụ hiện tại xem [CV-CAN-LAM.md](../CV-CAN-LAM.md), theo WD21302 (1).xlsx / BeeStore. Nhãn Txx trong code là nhãn cũ để lần hàm; nhãn GD2-32/33/34/35 trỏ tới bốn dòng View của Kỳ Anh trong bản mới.
 
 Tài liệu này giải thích phần code đang chạy, vị trí file và cách các file truyền dữ liệu cho nhau. Bản chính theo phân công ba người ở `PHAN-CONG.md`. Bản hai người được đóng gói riêng để dự phòng.
 
@@ -20,7 +20,7 @@ Trên Windows dùng đường dẫn PHP trong XAMPP, ví dụ `C:\xampp\php\php.
 
 Tài khoản quản trị mẫu: `admin@chillora.local` / `Chillora@2026`. `setup.php` giữ tài khoản và dữ liệu đã có, không đặt lại mật khẩu cũ. Đường dẫn `index.html`/`admin.html` cũ vẫn hoạt động qua rewrite tới entry PHP.
 
-## 2. Ba nhiệm vụ được triển khai trong đợt này
+## 2. Nền tảng đã có trước đợt hoàn thiện GĐ 2
 
 | Việc trong ảnh | File thực hiện | Kết quả |
 |---|---|---|
@@ -81,7 +81,7 @@ Người dùng mở #shop?category=1&q=catan
 Đoạn SQL tương đương trong `ProductModel::list()`:
 
 ```php
-// [T06,T07] Phụ trách: Kỳ Anh | Lấy sản phẩm theo danh mục/từ khóa, giữ giá trị người dùng ngoài chuỗi SQL.
+// [GD2-30,31] Phụ trách: Võ Dũng | Lấy sản phẩm theo danh mục/từ khóa, giữ giá trị người dùng ngoài chuỗi SQL.
 $where[] = 'p.id_danh_muc=?';
 $params[] = $this->positive($filters['category']);
 // ... ghép WHERE/ORDER BY từ các phần được cho phép ...
@@ -93,7 +93,7 @@ $rows = $this->rows($sql, $params);
 Các cột MySQL chưa có tên giống frontend, vì vậy `present()` trả cấu trúc:
 
 ```php
-// [T06] Phụ trách: Kỳ Anh | Đổi cột DB sang tên field frontend đang đọc.
+// [GD2-30] Phụ trách: Võ Dũng | Đổi cột DB sang tên field frontend đang đọc.
 return [
     'id'    => (int) $r['id_san_pham'],
     'name'  => $r['ten_san_pham'],
@@ -226,11 +226,11 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 
 ## 10. Bàn giao và Git
 
-`PHAN-CONG.md` là bảng 19 nhiệm vụ của bản ba người. Thứ tự code nên là Core → Model → Controller/API → View, vì View cần contract dữ liệu ổn định.
+`PHAN-CONG.md` tóm tắt phân công ba người theo bản mới; từng dòng công việc ở `CV-CAN-LAM.md`. Thứ tự code nên là Core → Model → Controller/API → View, vì View cần contract dữ liệu ổn định.
 
-- Võ Dũng: giữ nền tảng Product/Category/Order; hoàn thiện thêm/sửa/ẩn Product và xử lý vòng đời file ảnh.
-- Tuấn Kiệt: nhận User/Cart, đăng ký/đăng nhập/phân quyền/đăng xuất và sửa/xóa Category. Hiện các nghiệp vụ đã có route hoạt động để đọc/kiểm tra; tiếp tục tách UserModel/CartModel và controller riêng khi làm nhiệm vụ BaseModel/BaseController.
-- Kỳ Anh: Product có điều kiện, các view User/Admin, khung layout và tài liệu kết nối.
+- Võ Dũng: Model/Controller Product, Category, Cart, Order; truy vấn và CRUD sản phẩm/danh mục, xử lý file ảnh.
+- Tuấn Kiệt: User/Auth, đăng ký/đăng nhập/phân quyền/đăng xuất, khóa/mở tài khoản, Model/Controller mã giảm giá và đánh giá; chức năng giỏ thuộc GĐ 3.
+- Kỳ Anh: khung Git/MVC, kết nối PDO và bốn View GĐ 2: trang chủ, chi tiết, Admin, sản phẩm. Phạm vi lượt này chỉ GĐ 2; kết quả bàn giao xem `BAN-GIAO-GD2-KY-ANH.md`.
 
 Bản dự phòng hai người giữ cùng chức năng hiện tại, đổi trách nhiệm theo ảnh hai người: User/Cart và Category chuyển về Võ Dũng; đăng ký/đăng nhập/đăng xuất chuyển về Kỳ Anh. Không coi ZIP backup là bản đã hoàn thành mọi hạng mục GĐ2.
 
@@ -251,3 +251,26 @@ node --check api-client.js
 `check-mvc.php` đọc website đang chạy để kiểm tra layout, API sản phẩm, bộ lọc và đường dẫn cũ. `check-fixture.php` tự tạo DB demo kiểm thử tên riêng, thử nhập đúng/sai và từ chối ghi đè; chỉ dọn các DB do chính lần test đó tạo. Web không cần Node/npm để chạy; `node --check` chỉ là kiểm tra cú pháp khi phát triển.
 
 Thử tay thêm: tìm CATAN → chi tiết → thêm giỏ → đăng nhập → áp CHILL10 → đặt đơn → Admin xác nhận rồi hoàn tất → khách đánh giá → quay lại chi tiết xem đánh giá. Không có tích hợp kho, đơn vị vận chuyển hay thanh toán trực tuyến.
+
+
+## 12. Bốn View GĐ 2 của Kỳ Anh
+
+| Dòng BeeStore | View | Hàm/file chính | Nguồn dữ liệu |
+|---|---|---|---|
+| 32 | Trang chủ | `shop.js::home`, `cats`, `grid` | `loadCatalog()` → GET `/catalog` |
+| 33 | Chi tiết | `shop.js::detail`, `loadReviews` | GET `/products/{id}`, `/reviews/{id}` |
+| 34 | Admin | `admin.js::shell`, `openTab`, `render` và các hàm bảng/form | GET `/admin/data`, sau xác thực |
+| 35 | Sản phẩm | `shop.js::shop`, `productCard` | GET `/products?…` với bộ lọc trên URL |
+
+Khi nhận yêu cầu tải trang, `loadingView()` hiện thông báo chờ. `routeVersion` đảm bảo chỉ phản hồi của trang đang xem được hiển thị. Khi API lỗi, `errorView()` hiện nút **Thử lại** (tải lại URL hiện tại) và liên kết về cửa hàng. Dữ liệu rỗng hiện thông báo trong `grid()`. Ảnh sản phẩm không tải được có ảnh dự phòng. Tiêu đề trình duyệt và `aria-current` chỉ ra trang đang xem.
+
+Admin dùng `openTab(key)` để chọn mục, hiện trạng thái chờ, rồi nhận dữ liệu và gọi `shell()`. Bộ đếm `tabRequest` bỏ qua phản hồi tab cũ. Khi lỗi, nút Thử lại chỉ tải lại tab đang chọn. Bảng sản phẩm tìm theo tên; bảng khách hàng tìm theo tên/email trên dữ liệu đã được API cấp quyền. View không thay thế kiểm tra vai trò hoặc nghiệp vụ trong API.
+
+Kiểm tra View bằng trình duyệt, không tạo/xóa bản ghi nghiệp vụ:
+
+```sh
+npm install --prefix /tmp/chillora-view-qa playwright-core
+NODE_PATH=/tmp/chillora-view-qa/node_modules CHILLORA_CHROME_PATH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" node tests/check-gd2-views.cjs
+```
+
+Lệnh trên dành cho macOS có Chrome. Máy khác đặt `CHILLORA_CHROME_PATH` tới Chrome/Chromium đã cài và `CHILLORA_TEST_URL` nếu URL dự án khác. `CHILLORA_ADMIN_EMAIL`/`CHILLORA_ADMIN_PASSWORD` cho phép dùng tài khoản kiểm thử khác demo; không ghi mật khẩu riêng vào Git. Ảnh kiểm tra mặc định lưu trong thư mục tạm hệ điều hành, không đưa vào repo.

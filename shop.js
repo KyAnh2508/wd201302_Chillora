@@ -38,6 +38,36 @@ let products = [],
   routeVersion = 0;
 const app = $("#app"),
   dialog = $("#dialog");
+// [GD2-32,33,35] Phụ trách: Kỳ Anh | Các view dùng chung trạng thái tải/lỗi và tiêu đề, nhận dữ liệu qua api().
+function showView(html, title) {
+  app.innerHTML = html;
+  app.setAttribute("aria-busy", "false");
+  document.title = `${title} — Chillora`;
+}
+function loadingView() {
+  app.setAttribute("aria-busy", "true");
+  app.innerHTML =
+    '<div class="container page view-state" role="status">Đang tải nội dung…</div>';
+}
+function errorView(message) {
+  showView(
+    `<div class="container page view-state" role="alert"><h1>Chưa thể hiển thị</h1><p>${esc(message)}</p><div class="actions"><button class="btn" data-act="reload-view">Thử lại</button><a class="btn secondary" href="#shop">Về cửa hàng</a></div></div>`,
+    "Chưa thể hiển thị",
+  );
+}
+// Ảnh lỗi được thay ở lớp View; không thay đường dẫn đã lưu trong DB.
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (
+      img instanceof HTMLImageElement &&
+      !img.src.endsWith("/assets/placeholder.svg")
+    )
+      img.src = "assets/placeholder.svg";
+  },
+  true,
+);
 function read(k, f) {
   try {
     return JSON.parse(localStorage.getItem(k)) || f;
@@ -91,11 +121,13 @@ function cats() {
     )
     .join("");
 }
-// [T08] Phụ trách: Kỳ Anh | Trang chủ dùng products/categories đã tải bởi loadCatalog().
+// [GD2-32] Phụ trách: Kỳ Anh | Trang chủ dùng products/categories đã tải bởi loadCatalog().
 function home() {
+  app.setAttribute("aria-busy", "false");
+  document.title = "Chillora — Chơi cùng nhau";
   app.innerHTML = `<section class="hero"><div class="hero-copy"><div class="eyebrow">The art of playing together</div><h1>More than a game.<br><em>It's time together.</em></h1><p>Khám phá những trò chơi dành cho chiến thuật, tiếng cười và những khoảnh khắc quây quần bên nhau.</p><div class="actions"><a href="#shop" class="btn">Khám phá cửa hàng ↗</a><a class="btn secondary" href="#about">Câu chuyện của chúng tôi</a></div></div><div class="hero-image" role="img" aria-label="Board game Catan trên bàn gỗ"></div></section><div class="container"><section class="section compact"><div class="section-head"><div><div class="eyebrow">Find your kind of play</div><h2>Chọn cách bạn chơi.</h2></div><a class="link" href="#shop">Tất cả danh mục ↗</a></div><div class="category-grid">${cats()}</div></section><section class="section compact"><div class="section-head"><div><div class="eyebrow">The Chillora selection</div><h2>Trò chơi nổi bật</h2><p>Những lựa chọn đáng để mang về bàn chơi của bạn.</p></div><a class="link" href="#shop">Xem tất cả ↗</a></div>${grid(products.slice(0, 5))}</section><section class="section"><div class="story"><div class="story-image"></div><div class="story-copy"><div class="eyebrow">New on the table</div><h2>Cuộc vui mới<br>đang chờ bạn.</h2><p>Tìm một trò chơi mới cho buổi gặp gỡ tiếp theo.</p><a href="#shop?new=1" class="btn secondary">Khám phá sản phẩm mới ↗</a></div></div></section><div class="services"><div><span class="service-icon">◇</span><b>Trò chơi chọn lọc</b><span>Đa dạng thể loại</span></div><div><span class="service-icon">▣</span><b>Chọn game hợp gu</b><span>Theo người chơi và thời gian</span></div><div><span class="service-icon">✓</span><b>Ưu đãi đúng lượt</b><span>Áp mã ngay khi đặt hàng</span></div><div><span class="service-icon">♡</span><b>Chơi cùng nhau</b><span>Niềm vui cho mọi bàn chơi</span></div></div><div style="height:36px"></div></div>`;
 }
-// [T07,T11] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
+// [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
 async function shop(params) {
   const q = params.get("q") || "",
     cat = params.get("category") || "",
@@ -104,17 +136,19 @@ async function shop(params) {
     sort = params.get("sort") || (params.has("new") ? "new" : "default"),
     fav = params.has("wish");
   const version = routeVersion;
+  loadingView();
   let list;
   try {
     list = (await api("/products?" + params.toString())).products;
     if (version !== routeVersion) return;
     if (fav) list = list.filter((p) => wish.includes(p.id));
   } catch (e) {
-    if (version === routeVersion)
-      app.innerHTML = `<div class="container page empty">${esc(e.message)}</div>`;
+    if (version === routeVersion) errorView(e.message);
     return;
   }
-  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label>Tìm kiếm</label><input name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label>Danh mục</label><select name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label>Số người chơi</label><select name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label>Thời gian tối đa</label><select name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p>${list.length} sản phẩm</p><select id="sort" aria-label="Sắp xếp">${[
+  app.setAttribute("aria-busy", "false");
+  document.title = `${fav ? "Yêu thích" : params.has("new") ? "Sản phẩm mới" : "Cửa hàng"} — Chillora`;
+  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label for="filter-q">Tìm kiếm</label><input id="filter-q" name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label for="filter-category">Danh mục</label><select id="filter-category" name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === String(c.id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label for="filter-players">Số người chơi</label><select id="filter-players" name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label for="filter-duration">Thời gian tối đa</label><select id="filter-duration" name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p role="status">${list.length} sản phẩm</p><select id="sort" aria-label="Sắp xếp">${[
     ["default", "Mặc định"],
     ["new", "Mới nhất"],
     ["low", "Giá thấp đến cao"],
@@ -135,23 +169,25 @@ async function shop(params) {
   };
 }
 
-// [T06,T09] Phụ trách: Kỳ Anh | /products/{id} -> ProductController::show -> ProductModel::find -> chi tiết trong #app.
+// [GD2-33] Phụ trách: Kỳ Anh | /products/{id} -> ProductController::show -> ProductModel::find -> chi tiết trong #app.
 async function detail(id) {
   const version = routeVersion;
+  loadingView();
   let p;
   try {
     p = (await api("/products/" + id)).product;
     if (version !== routeVersion) return;
   } catch (e) {
     if (version !== routeVersion) return;
-    app.innerHTML = `<div class="container page empty">${esc(e.message)}</div>`;
+    errorView(e.message);
     return;
   }
   if (!p) {
-    app.innerHTML =
-      '<div class="container page empty">Không tìm thấy sản phẩm.</div>';
+    errorView("Không tìm thấy sản phẩm.");
     return;
   }
+  app.setAttribute("aria-busy", "false");
+  document.title = `${p.name} — Chillora`;
   app.innerHTML = `<div class="container page"><div class="crumb"><a href="#shop">Cửa hàng</a> / ${esc(p.name)}</div><div class="detail"><img class="detail-image" src="${safeImg(p.image)}" alt="${esc(p.name)}"><div><div class="eyebrow">${esc(p.category_name)}</div><h1>${esc(p.name)}</h1><div class="price">${money(p.price)}</div><p>${esc(p.description)}</p><div class="specs"><div><span>Số người chơi</span>${p.min_players}–${p.max_players} người</div><div><span>Thời gian</span>${p.minutes} phút</div><div><span>Độ tuổi</span>${p.age}+</div><div><span>Thể loại</span>${esc(p.category_name)}</div></div><div class="actions"><div class="qty"><button data-act="detail-minus" aria-label="Giảm số lượng">−</button><span id="detailQty">1</span><button data-act="detail-plus" data-id="${p.id}" aria-label="Tăng số lượng">+</button></div><button class="btn" data-act="detail-add" data-id="${p.id}">Thêm vào giỏ hàng</button><button class="btn secondary" data-act="wish" data-id="${p.id}" aria-label="Yêu thích">${wish.includes(p.id) ? "♥" : "♡"}</button></div><p class="product-meta" style="margin-top:18px">Thử mã CHILL10: giảm 10%, tối đa 100.000₫ cho đơn từ 300.000₫.</p></div></div><section class="section" id="reviewsPanel" data-product="${p.id}"><h2>Đánh giá từ người đã mua</h2><div id="reviewList">Đang tải đánh giá...</div></section><section class="section"><h2>Có thể bạn sẽ thích</h2>${grid(products.filter((x) => x.id !== p.id).slice(0, 5))}</section></div>`;
   loadReviews(p.id);
 }
@@ -164,7 +200,8 @@ async function loadReviews(id) {
     $("#reviewList").innerHTML =
       `<p>${r.reviews.length ? `${r.average}/5 · ${r.reviews.length} đánh giá` : "Chưa có đánh giá. Người đã mua có thể chia sẻ sau khi đơn hoàn tất."}</p>${r.reviews.map((v) => `<article class="customer-review"><div class="section-head"><strong>${esc(v.name)} <small class="verified">✓ Đã mua hàng</small></strong><span class="rating-stars" aria-label="${v.score} trên 5 sao">${"★".repeat(v.score)}${"☆".repeat(5 - v.score)}</span></div><p>${esc(v.content || "Người mua đã chấm sao sản phẩm.")}</p><small>${esc(v.created)}</small></article>`).join("")}`;
   } catch (e) {
-    if ($("#reviewList")) $("#reviewList").textContent = e.message;
+    if (+$("#reviewsPanel")?.dataset.product === +id)
+      $("#reviewList").textContent = e.message;
   }
 }
 
@@ -417,9 +454,26 @@ function add(id, n = 1) {
 // [GD1-USER] Phụ trách: Kỳ Anh | Hash URL chọn view; routeVersion ngăn phản hồi cũ ghi đè trang vừa chuyển.
 function route() {
   routeVersion++;
+  app.setAttribute("aria-busy", "false");
+  document.title = "Chillora — Chơi cùng nhau";
   closeDialog();
   const [path, q = ""] = (location.hash.slice(1) || "home").split("?"),
     params = new URLSearchParams(q);
+  const menu =
+    path === "home"
+      ? "#home"
+      : path === "about"
+        ? "#about"
+        : path === "shop" && params.has("new")
+          ? "#shop?new=1"
+          : path === "shop" || path.startsWith("product/")
+            ? "#shop"
+            : "";
+  document.querySelectorAll(".header nav a").forEach((link) => {
+    if (link.getAttribute("href") === menu)
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   if (path === "home") home();
   else if (path === "shop") shop(params);
   else if (path.startsWith("product/")) detail(path.split("/")[1]);
@@ -470,6 +524,7 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.act,
     id = Number(b.dataset.id);
   try {
+    if (a === "reload-view") location.reload();
     if (a === "add") add(id);
     if (a === "detail-add") add(id, Number($("#detailQty").textContent));
     if (a === "detail-plus")
@@ -541,13 +596,14 @@ $("#searchBtn").onclick = () => {
 };
 window.addEventListener("hashchange", route);
 (async () => {
+  loadingView();
   try {
     await loadCatalog();
     user = (await api("/me")).user;
     if (user) await restoreCart();
     route();
   } catch (e) {
-    app.innerHTML = `<div class="container page empty">${esc(e.message)}. Kiểm tra Apache và MySQL trong XAMPP.</div>`;
+    errorView("Chưa tải được cửa hàng. Vui lòng thử lại sau.");
   }
 })();
 // Refresh identity when returning from another tab, without mixing account carts.

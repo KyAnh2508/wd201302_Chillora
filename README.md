@@ -7,6 +7,7 @@ Giao diện Chillora chạy trên XAMPP bằng PHP 8.2, MySQL/PDO và JavaScript
 Bật Apache/MySQL, tạo `app/config.php` theo `app/config.example.php`, chạy `php database/setup.php`, rồi mở `http://localhost/Du-an-01/`. Trang quản trị: `admin.php`. Tài khoản demo: `admin@chillora.local` / `Chillora@2026`.
 
 - [Hướng dẫn code, vị trí file và luồng dữ liệu](docs/HUONG-DAN-CODE.md)
+- [Bàn giao bốn View GĐ 2 của Kỳ Anh](docs/BAN-GIAO-GD2-KY-ANH.md)
 - [Phân công bản chính ba người](docs/PHAN-CONG.md)
 - [Kết quả ba nhiệm vụ và phần còn lại](docs/BAO-CAO-3-NHIEM-VU.md)
 - [Dữ liệu mẫu db.json](database/db.json) — nhập riêng bằng `php database/import-json.php`; DB demo không thay DB web đang dùng.

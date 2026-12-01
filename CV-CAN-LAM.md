@@ -2,9 +2,9 @@
 
 Nguồn mới nhất: **WD21302 (1).xlsx → BeeStore**, cột **E: Phụ trách chính**, **F: Trạng thái**. Các ô trạng thái trống được xem là chưa làm. Dòng “cả nhóm” là việc chung. Trạng thái ở đây ghi theo sheet, chưa thay thế việc kiểm tra mã nguồn/triển khai.
 
-Yêu cầu thực hiện: đưa bản hiện có lên GitHub trước, loại sơ đồ/backup/cấu hình máy; sau khi xác nhận upload thành công mới làm các việc còn trống của Kỳ Anh.
+Bản hiện có đã được đưa lên `main` của `KyAnh2508/wd201302_Chillora`, loại sơ đồ/backup/cấu hình máy. Bốn View GĐ 2 đã được hoàn thiện và kiểm tra trên nhánh `pr/ky-anh-gd2`; xem [bàn giao GĐ 2](docs/BAN-GIAO-GD2-KY-ANH.md). File Excel và snapshot nguồn giữ nguyên trạng thái ban đầu; các dấu tích bốn View dưới đây ghi kết quả thực hiện sau đó.
 
-> Phạm vi thực hiện hiện tại: **chỉ GĐ 2**. Các việc Kỳ Anh còn trống là dòng **32, 33, 34, 35** (View trang chủ, chi tiết, Admin, sản phẩm). GĐ 3 giữ trong tài liệu để tham khảo, chưa triển khai ở lượt này.
+> Phạm vi thực hiện hiện tại: **chỉ GĐ 2**. Các việc Kỳ Anh nhận từ ô trống là dòng **32, 33, 34, 35** (View trang chủ, chi tiết, Admin, sản phẩm). GĐ 3 giữ trong tài liệu để tham khảo, chưa triển khai ở lượt này.
 
 ## Kỳ Anh
 
@@ -13,10 +13,10 @@ Yêu cầu thực hiện: đưa bản hiện có lên GitHub trước, loại s�
 - [x] **Dòng 20 — Tạo repo, khung MVC, .gitignore, .htaccess; push main** — Hoàn thành
 - [x] **Dòng 21 — Viết class Database kết nối PDO** — Hoàn thành
 - [x] **Dòng 22 — Kéo main, tạo branch** — Hoàn thành
-- [ ] **Dòng 32 — View trang chủ**
-- [ ] **Dòng 33 — View trang chi tiết**
-- [ ] **Dòng 34 — View trang Admin**
-- [ ] **Dòng 35 — View trang sản phẩm**
+- [x] **Dòng 32 — View trang chủ** — Đã kiểm tra trên trình duyệt
+- [x] **Dòng 33 — View trang chi tiết** — Đã kiểm tra trên trình duyệt
+- [x] **Dòng 34 — View trang Admin** — Đã kiểm tra trên trình duyệt
+- [x] **Dòng 35 — View trang sản phẩm** — Đã kiểm tra trên trình duyệt
 
 ### GĐ 3
 

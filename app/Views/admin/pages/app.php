@@ -1,7 +1,8 @@
 <?php
 // [GD1-ADMIN,T10] Phụ trách: Kỳ Anh | Template PHP để admin.js dùng lại khi dựng shell sau đăng nhập.
 ?>
-<div id="root"></div>
+<div id="root"><div class="admin-login view-state" role="status">Đang tải trang quản trị…</div></div>
+<noscript><p class="container page">Vui lòng bật JavaScript để sử dụng trang quản trị.</p></noscript>
 <template id="admin-shell-template" data-tabs="<?= self::escape(
     json_encode($tabs, JSON_UNESCAPED_UNICODE),
 ) ?>">

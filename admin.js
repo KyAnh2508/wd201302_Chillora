@@ -34,7 +34,8 @@ let user = null,
     coupons: [],
   },
   tab = "dashboard",
-  timer;
+  timer,
+  tabRequest = 0;
 const tabs = JSON.parse($("#admin-shell-template").dataset.tabs);
 const statuses = ["Chờ xác nhận", "Đã xác nhận", "Hoàn tất", "Đã hủy"];
 function status(s) {
@@ -56,6 +57,8 @@ function close() {
 }
 // [T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng nhập Admin dùng cùng API /login và kiểm tra role.
 function login() {
+  tabRequest++;
+  document.title = "Đăng nhập quản trị — Chillora";
   close();
   $("#root").innerHTML =
     `<div class="admin-login"><div class="panel"><a href="index.html" class="brand"><img class="brand-image" src="assets/chillora-logo-original.png" alt="Chillora" width="204" height="52"></a><div class="eyebrow" style="margin-top:20px">Store management</div><h1>Đăng nhập quản trị</h1><p>Quản lý cửa hàng, sản phẩm và đơn hàng.</p><form id="loginForm"><div class="field"><label>Email</label><input name="email" type="email" required autocomplete="username"></div><div class="field"><label>Mật khẩu</label><input name="password" type="password" required autocomplete="current-password"></div><div class="error" id="formError"></div><button class="btn full">Đăng nhập</button></form><p style="margin-top:20px"><a href="index.html">← Về cửa hàng</a></p></div></div>`;
@@ -81,15 +84,40 @@ async function refresh() {
   data = await api("/admin/data");
 }
 // [GD1-ADMIN] Phụ trách: Kỳ Anh | Clone template sidebar/topbar PHP rồi đưa nội dung tab vào #content.
-function shell() {
+function shell(loading = false) {
   $("#root").innerHTML = $("#admin-shell-template").innerHTML;
-  document
-    .querySelectorAll(".sidebar [data-key]")
-    .forEach((b) => b.classList.toggle("active", b.dataset.key === tab));
+  document.querySelectorAll(".sidebar [data-key]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.key === tab);
+    if (b.dataset.key === tab) b.setAttribute("aria-current", "page");
+    else b.removeAttribute("aria-current");
+  });
+  document.title = `${tabs.find((t) => t[0] === tab)[2]} — Quản trị Chillora`;
   $("#admin-current-section").textContent =
     "Không gian quản trị / " + tabs.find((t) => t[0] === tab)[2];
   $("#admin-current-user").textContent = user.name + " · Admin";
-  render();
+  $("#content").setAttribute("aria-busy", String(loading));
+  if (loading)
+    $("#content").innerHTML =
+      '<div class="view-state" role="status">Đang tải dữ liệu…</div>';
+  else render();
+}
+// [GD2-34] Phụ trách: Kỳ Anh | Chỉ phản hồi của tab mới nhất được dựng View; lỗi có nút tải lại đúng tab.
+async function openTab(key) {
+  if (!tabs.some((t) => t[0] === key)) return;
+  const request = ++tabRequest;
+  tab = key;
+  shell(true);
+  try {
+    const result = await api("/admin/data");
+    if (request !== tabRequest) return;
+    data = result;
+    shell();
+  } catch (error) {
+    if (request !== tabRequest) return;
+    $("#content").setAttribute("aria-busy", "false");
+    $("#content").innerHTML =
+      `<div class="view-state" role="alert"><h1>Chưa tải được dữ liệu</h1><p>${esc(error.message)}</p><button class="btn" data-act="tab" data-key="${esc(key)}">Thử lại</button></div>`;
+  }
 }
 
 function head(title, desc, button = "") {
@@ -160,7 +188,7 @@ function products() {
       "Quản lý thông tin, hình ảnh, giá và trạng thái hiển thị sản phẩm.",
       '<button class="btn" data-act="new-product">+ Thêm sản phẩm</button>',
     ) +
-    `<section class="admin-section"><div class="toolbar"><input id="productSearch" placeholder="Tìm tên sản phẩm..." style="max-width:330px"><span class="product-meta">${data.products.length} sản phẩm</span></div><div id="productTable">${productTable(data.products)}</div></section>`
+    `<section class="admin-section"><div class="toolbar"><input id="productSearch" aria-label="Tìm sản phẩm" placeholder="Tìm tên sản phẩm..." style="max-width:330px"><span class="product-meta" id="productResults" role="status">${data.products.length} sản phẩm</span></div><div id="productTable">${productTable(data.products)}</div></section>`
   );
 }
 function productTable(list) {
@@ -209,19 +237,22 @@ function orders() {
 function customers() {
   return (
     head("Khách hàng", "Quản lý trạng thái tài khoản khách hàng.") +
-    `<section class="admin-section">${table(
-      ["ID", "Họ tên", "Email", "Số đơn", "Trạng thái", "Thao tác"],
-      data.customers.map((c) =>
-        tr(
-          c.id,
-          esc(c.name),
-          esc(c.email),
-          data.orders.filter((o) => o.user_id === c.id).length,
-          c.active ? "Hoạt động" : "Đã khóa",
-          `<button class="btn small secondary" data-act="customer-toggle" data-id="${c.id}">${c.active ? "Khóa" : "Mở khóa"}</button>`,
-        ),
+    `<section class="admin-section"><div class="toolbar"><input id="customerSearch" aria-label="Tìm khách hàng" placeholder="Tìm tên hoặc email..." style="max-width:330px"><span class="product-meta" id="customerResults" role="status">${data.customers.length} khách hàng</span></div><div id="customerTable">${customerTable(data.customers)}</div></section>`
+  );
+}
+function customerTable(list) {
+  return table(
+    ["ID", "Họ tên", "Email", "Số đơn", "Trạng thái", "Thao tác"],
+    list.map((c) =>
+      tr(
+        c.id,
+        esc(c.name),
+        esc(c.email),
+        data.orders.filter((o) => o.user_id === c.id).length,
+        c.active ? "Hoạt động" : "Đã khóa",
+        `<button class="btn small secondary" data-act="customer-toggle" data-id="${c.id}">${c.active ? "Khóa" : "Mở khóa"}</button>`,
       ),
-    )}</section>`
+    ),
   );
 }
 function coupons() {
@@ -255,12 +286,22 @@ function render() {
     dashboard
   )();
   if (tab === "products")
-    $("#productSearch").oninput = (e) =>
-      ($("#productTable").innerHTML = productTable(
-        data.products.filter((p) =>
-          p.name.toLowerCase().includes(e.target.value.toLowerCase()),
-        ),
-      ));
+    $("#productSearch").oninput = (e) => {
+      const list = data.products.filter((p) =>
+        p.name.toLowerCase().includes(e.target.value.trim().toLowerCase()),
+      );
+      $("#productTable").innerHTML = productTable(list);
+      $("#productResults").textContent = `${list.length} sản phẩm`;
+    };
+  if (tab === "customers")
+    $("#customerSearch").oninput = (e) => {
+      const query = e.target.value.trim().toLowerCase();
+      const list = data.customers.filter((c) =>
+        `${c.name} ${c.email}`.toLowerCase().includes(query),
+      );
+      $("#customerTable").innerHTML = customerTable(list);
+      $("#customerResults").textContent = `${list.length} khách hàng`;
+    };
   if (tab === "orders") {
     let update = () =>
       ($("#orderTable").innerHTML = orderTable(
@@ -413,9 +454,7 @@ document.addEventListener("click", async (e) => {
   try {
     if (a === "close") close();
     if (a === "tab") {
-      tab = b.dataset.key;
-      await refresh();
-      shell();
+      await openTab(b.dataset.key);
     }
     if (a === "logout") {
       await api("/logout", "POST", {});
@@ -467,7 +506,10 @@ document.addEventListener("click", async (e) => {
     toast(err.message);
   }
 });
-(async () => {
+// [GD2-34] Phụ trách: Kỳ Anh | Khởi tạo View có trạng thái chờ/lỗi; phân quyền vẫn do API kiểm tra.
+async function initializeAdmin() {
+  $("#root").innerHTML =
+    '<div class="admin-login view-state" role="status">Đang tải trang quản trị…</div>';
   try {
     user = (await api("/me")).user;
     if (user?.role === "admin") {
@@ -475,10 +517,26 @@ document.addEventListener("click", async (e) => {
       shell();
     } else login();
   } catch (e) {
-    login();
-    toast(e.message);
+    $("#root").innerHTML =
+      `<div class="admin-login"><div class="panel view-state" role="alert"><h1>Chưa tải được trang quản trị</h1><p>${esc(e.message)}</p><button class="btn" data-act="admin-retry">Thử lại</button></div></div>`;
   }
-})();
+}
+document.addEventListener("click", (event) => {
+  if (event.target.closest('[data-act="admin-retry"]')) initializeAdmin();
+});
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (
+      img instanceof HTMLImageElement &&
+      !img.src.endsWith("/assets/placeholder.svg")
+    )
+      img.src = "assets/placeholder.svg";
+  },
+  true,
+);
+initializeAdmin();
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState !== "visible" || !user) return;
   try {
