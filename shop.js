@@ -484,8 +484,10 @@ document.addEventListener("click", async (e) => {
         Number($("#detailQty").textContent) - 1,
       );
     if (a === "minus" || a === "remove") {
-      if (a === "remove" || cart[id] <= 1) delete cart[id];
-      else cart[id]--;
+      const qty = a === "remove" ? 0 : Math.max(0, (cart[id] || 0) - 1);
+      if (!user) await api("/guest-cart", "PUT", { id, qty });
+      if (qty === 0) delete cart[id];
+      else cart[id] = qty;
       store();
       cartPage();
     }

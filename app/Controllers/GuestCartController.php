@@ -27,4 +27,21 @@ final class GuestCartController
         $_SESSION["guest_cart"] = $cart;
         return ["id" => $id, "qty" => $next];
     }
+
+    public function update(array $body): array
+    {
+        $id = num($body, "id", 1);
+        $quantity = num($body, "qty", 0, 99);
+        $cart = $_SESSION["guest_cart"] ?? [];
+        if ($quantity === 0) {
+            unset($cart[$id]);
+        } else {
+            if ($this->products->find($id) === null) {
+                fail("Sản phẩm không còn được hiển thị.", 404);
+            }
+            $cart[$id] = $quantity;
+        }
+        $_SESSION["guest_cart"] = $cart;
+        return ["id" => $id, "qty" => $quantity];
+    }
 }
