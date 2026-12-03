@@ -410,34 +410,16 @@ final class ApiController
                 respond(["ok" => true]);
             }
 
-            // [T02,T17] Phụ trách theo phân công: Tuấn Kiệt | Tạo/sửa danh mục; POST nền tảng Võ Dũng, PUT theo phân công Tuấn Kiệt.
-            if (
-                $path === "/api/admin/categories" &&
-                in_array($method, ["POST", "PUT"], true)
-            ) {
-                $name = text($body, "name", 100);
-                if ($method === "POST") {
-                    query($db, "INSERT INTO danh_muc(ten_danh_muc) VALUES(?)", [
-                        $name,
-                    ]);
-                } else {
-                    query(
-                        $db,
-                        "UPDATE danh_muc SET ten_danh_muc=? WHERE id_danh_muc=?",
-                        [$name, num($body, "id", 1)],
-                    );
-                }
+            if ($path === "/api/admin/categories" && $method === "POST") {
+                (new CategoryController(new \App\Models\CategoryModel($db)))->create($body);
                 respond(["ok" => true]);
             }
-
-            // [T15] Phụ trách theo phân công: Tuấn Kiệt | Xóa danh mục trống; FK chặn khi còn sản phẩm.
-            if (
-                preg_match('#^/api/admin/categories/(\d+)$#', $path, $m) &&
-                $method === "DELETE"
-            ) {
-                query($db, "DELETE FROM danh_muc WHERE id_danh_muc=?", [
-                    (int) $m[1],
-                ]);
+            if ($path === "/api/admin/categories" && $method === "PUT") {
+                (new CategoryController(new \App\Models\CategoryModel($db)))->update($body);
+                respond(["ok" => true]);
+            }
+            if (preg_match('#^/api/admin/categories/(\d+)$#', $path, $m) && $method === "DELETE") {
+                (new CategoryController(new \App\Models\CategoryModel($db)))->delete((int) $m[1]);
                 respond(["ok" => true]);
             }
             if (
