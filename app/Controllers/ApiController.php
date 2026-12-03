@@ -30,43 +30,12 @@ final class ApiController
             respond(["user" => publicUser($u)]);
         }
 
-        // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng ký/đăng nhập; liên kết nguoi_dung và phiên PHP.
-        if (
-            in_array($path, ["/api/register", "/api/login"], true) &&
-            $method === "POST"
-        ) {
-            $email = strtolower(text($body, "email", 254));
-            $pw = text($body, "password", 128);
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                fail("Email không hợp lệ.");
-            }
-            if ($path === "/api/register") {
-                if (strlen($pw) < 8) {
-                    fail("Mật khẩu cần ít nhất 8 ký tự.");
-                }
-                query(
-                    $db,
-                    "INSERT INTO nguoi_dung(ho_ten,email,mat_khau_hash) VALUES(?,?,?)",
-                    [
-                        text($body, "name", 100),
-                        $email,
-                        password_hash($pw, PASSWORD_DEFAULT),
-                    ],
-                );
-            }
-            $a = one($db, "SELECT * FROM nguoi_dung WHERE email=?", [$email]);
-            if (!$a || !password_verify($pw, $a["mat_khau_hash"])) {
-                fail("Email hoặc mật khẩu không đúng.", 401);
-            }
-            if ($a["trang_thai"] !== "hoat_dong") {
-                fail("Tài khoản đã bị khóa.", 403);
-            }
-            session_regenerate_id(true);
-            $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["user" => publicUser($a)]);
+        if (in_array($path, ["/api/register", "/api/login"], true) && $method === "POST") {
+            (new UserController(new \App\Models\UserModel($db)))->authenticate(
+                $body,
+                $path === "/api/register",
+            );
         }
-
         // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
             unset($_SESSION["user_id"]);
