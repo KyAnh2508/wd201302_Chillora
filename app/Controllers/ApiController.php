@@ -67,12 +67,8 @@ final class ApiController
             respond(["user" => publicUser($a)]);
         }
 
-        // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
-            unset($_SESSION["user_id"]);
-            session_regenerate_id(true);
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["ok" => true]);
+            (new LogoutController())();
         }
 
         // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
