@@ -413,14 +413,10 @@ final class ApiController
                 preg_match('#^/api/admin/customers/(\d+)$#', $path, $m) &&
                 $method === "PUT"
             ) {
-                query(
-                    $db,
-                    "UPDATE nguoi_dung SET trang_thai=? WHERE id_nguoi_dung=? AND vai_tro='khach_hang'",
-                    [
-                        num($body, "active", 0, 1) ? "hoat_dong" : "khoa",
-                        (int) $m[1],
-                    ],
-                );
+                $users = new \App\Models\UserModel($db);
+                if (!$users->setCustomerActive((int) $m[1], num($body, "active", 0, 1) === 1)) {
+                    fail("Không tìm thấy khách hàng.", 404);
+                }
                 respond(["ok" => true]);
             }
             if (preg_match('#^/api/admin/orders/(\d+)$#', $path, $m)) {
