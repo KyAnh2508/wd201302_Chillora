@@ -138,6 +138,9 @@ final class ApiController
         // [T05] Phụ trách theo phân công: Võ Dũng | Chốt đơn và chi tiết trong một transaction.
         if ($path === "/api/orders" && $method === "POST") {
             $a = authenticated($u);
+            if (isset($body["coupon"]) && !is_string($body["coupon"])) {
+                fail("Mã giảm giá không hợp lệ.");
+            }
             $name = text($body, "name", 100);
             $email = text($body, "email", 254);
             $phone = text($body, "phone", 20);
