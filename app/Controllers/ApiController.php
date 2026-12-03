@@ -211,7 +211,7 @@ final class ApiController
         if ($path === "/api/my-orders" && $method === "GET") {
             $a = authenticated($u);
             respond([
-                "orders" => listOrders($db, (int) $a["id_nguoi_dung"], true),
+                "orders" => (new OrderController($db))->index((int) $a["id_nguoi_dung"], true),
             ]);
         }
         if ($path === "/api/track" && $method === "POST") {
@@ -318,7 +318,7 @@ final class ApiController
                 respond([
                     "products" => productRows($db, true),
                     "categories" => categories($db),
-                    "orders" => listOrders($db),
+                    "orders" => (new OrderController($db))->index(),
                     "customers" => array_map(
                         fn($r) => [
                             "id" => (int) $r["id_nguoi_dung"],

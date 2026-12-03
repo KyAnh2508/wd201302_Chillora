@@ -153,19 +153,6 @@ function orderRow(PDO $db, array $r, bool $items = false): array
     }
     return $o;
 }
-function listOrders(PDO $db, ?int $user = null, bool $items = false): array
-{
-    return array_map(
-        fn($r) => orderRow($db, $r, $items),
-        all(
-            $db,
-            "SELECT d.*,m.ma_code FROM don_hang d LEFT JOIN ma_giam_gia m USING(id_ma_giam_gia)" .
-                ($user !== null ? " WHERE d.id_nguoi_dung=?" : "") .
-                " ORDER BY d.id_don_hang DESC",
-            $user !== null ? [$user] : [],
-        ),
-    );
-}
 // [T05] Phụ trách theo phân công: Võ Dũng | Lấy giá từ san_pham, không tin giá do trình duyệt gửi.
 function pricedItems(PDO $db, array $body, bool $lock = false): array
 {
