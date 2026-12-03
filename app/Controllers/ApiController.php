@@ -229,30 +229,9 @@ final class ApiController
                 "items" => orderItems($db, (int) $r["id_don_hang"]),
             ]);
         }
-        if (
-            preg_match('#^/api/reviews/(\d+)$#', $path, $m) &&
-            $method === "GET"
-        ) {
-            $list = all(
-                $db,
-                "SELECT dg.so_sao score,dg.noi_dung content,dg.ngay_danh_gia created,u.ho_ten name FROM danh_gia dg JOIN don_hang d USING(id_don_hang) JOIN nguoi_dung u USING(id_nguoi_dung) WHERE dg.id_san_pham=? AND d.trang_thai='hoan_tat' ORDER BY dg.ngay_danh_gia DESC",
-                [(int) $m[1]],
-            );
-            foreach ($list as &$r) {
-                $r["score"] = (int) $r["score"];
-            }
-            unset($r);
-            respond([
-                "reviews" => $list,
-                "average" => $list
-                    ? round(
-                        array_sum(array_column($list, "score")) / count($list),
-                        1,
-                    )
-                    : null,
-            ]);
+        if (preg_match('#^/api/reviews/(\d+)$#', $path, $m) && $method === "GET") {
+            respond((new ReviewController(new \App\Models\ReviewModel($db)))->index((int) $m[1]));
         }
-
         // [BO-SUNG] Phụ trách theo phân công: Kỳ Anh | Đánh giá theo đúng chủ đơn và sản phẩm đã hoàn tất.
         if (
             $path === "/api/reviews" &&
