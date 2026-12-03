@@ -22,6 +22,16 @@ final class CategoryController
 
     public function delete(int $id): void
     {
-        $this->categories->delete($id);
+        try {
+            $deleted = $this->categories->delete($id);
+        } catch (\PDOException $error) {
+            if ((int) ($error->errorInfo[1] ?? 0) === 1451) {
+                fail("Danh mục đang có sản phẩm.", 409);
+            }
+            throw $error;
+        }
+        if (!$deleted) {
+            fail("Không tìm thấy danh mục.", 404);
+        }
     }
 }

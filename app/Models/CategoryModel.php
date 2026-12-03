@@ -40,8 +40,8 @@ final class CategoryModel extends BaseModel
         $this->run("UPDATE danh_muc SET ten_danh_muc=? WHERE id_danh_muc=?", [$name, $id]);
     }
 
-    public function delete(int $id): void
+    public function delete(int $id): bool
     {
-        $this->run("DELETE FROM danh_muc WHERE id_danh_muc=?", [$id]);
+        return $this->run("DELETE FROM danh_muc WHERE id_danh_muc=?", [$id])->rowCount() > 0;
     }
 }
