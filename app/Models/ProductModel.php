@@ -14,9 +14,11 @@ final class ProductModel extends BaseModel
             $params[] = $this->positive($filters["category"]);
         }
         if (trim((string) ($filters["q"] ?? "")) !== "") {
-            $where[] =
-                "(p.ten_san_pham LIKE ? OR p.mo_ta LIKE ? OR c.ten_danh_muc LIKE ?)";
-            $q = "%" . mb_substr(trim((string) $filters["q"]), 0, 150) . "%";
+            $where[] = "(p.ten_san_pham LIKE ? ESCAPE '!'"
+                . " OR p.mo_ta LIKE ? ESCAPE '!'"
+                . " OR c.ten_danh_muc LIKE ? ESCAPE '!')";
+            $keyword = mb_substr(trim((string) $filters["q"]), 0, 150);
+            $q = "%" . strtr($keyword, ["!" => "!!", "%" => "!%", "_" => "!_"]) . "%";
             array_push($params, $q, $q, $q);
         }
         if (($filters["players"] ?? "") !== "") {
