@@ -486,12 +486,12 @@ final class ApiController
                         "hoan_tat" => [],
                         "da_huy" => [],
                     ];
-                    if (
-                        $new === false ||
-                        ($new !== $o["trang_thai"] &&
-                            !in_array($new, $allowed[$o["trang_thai"]], true))
-                    ) {
-                        fail("Không thể chuyển sang trạng thái này.");
+                    if ($new === $o["trang_thai"]) {
+                        $db->commit();
+                        respond(["ok" => true]);
+                    }
+                    if ($new === false || !in_array($new, $allowed[$o["trang_thai"]], true)) {
+                        fail("Không thể chuyển sang trạng thái này.", 409);
                     }
                     if ($o["id_ma_giam_gia"]) {
                         query(
