@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Controllers;
 
 use App\Models\ProductModel;
+use App\Support\ProductImage;
 
 final class ProductAdminController
 {
@@ -44,7 +45,14 @@ final class ProductAdminController
             num($body, "active", 0, 1) ? "hien" : "an",
         ];
         if ($method === "POST") {
-            $this->products->create($v);
+            $upload = ProductImage::write($body["image_file"] ?? null);
+            $v[8] = $upload ?? $v[8];
+            try {
+                $this->products->create($v);
+            } catch (\Throwable $error) {
+                ProductImage::remove($upload);
+                throw $error;
+            }
             return;
         }
         $id = num($body, "id", 1);

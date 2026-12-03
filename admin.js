@@ -330,14 +330,24 @@ function productForm(p) {
         [0, "Đã ẩn"],
       ],
       p.active,
-    )}<div class="wide">${input("image", "Đường dẫn ảnh (assets/ hoặc HTTPS)", p.image)}<p class="product-meta">Ví dụ: assets/catan.webp. Bỏ trống để dùng ảnh mặc định.</p><div class="field"><label for="a-description">Mô tả</label><textarea id="a-description" name="description" maxlength="3000" required>${esc(p.description)}</textarea></div><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu sản phẩm</button></div></form>`,
+    )}<div class="wide">${input("image", "Đường dẫn ảnh (assets/ hoặc HTTPS)", p.image)}<div class="field" ${p.id ? "hidden" : ""}><label for="a-image-file">Tải ảnh sản phẩm</label><input id="a-image-file" type="file" accept="image/jpeg,image/png,image/webp"></div><p class="product-meta">Ví dụ: assets/catan.webp. Bỏ trống để dùng ảnh mặc định.</p><div class="field"><label for="a-description">Mô tả</label><textarea id="a-description" name="description" maxlength="3000" required>${esc(p.description)}</textarea></div><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu sản phẩm</button></div></form>`,
   );
-  submitForm((d) =>
-    api("/admin/products", p.id ? "PUT" : "POST", {
+  submitForm(async (d) => {
+    const file = $("#a-image-file").files[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) throw Error("Ảnh tối đa 2 MB.");
+      d.image_file = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(",", 2)[1]);
+        reader.onerror = () => reject(Error("Không đọc được file ảnh."));
+        reader.readAsDataURL(file);
+      });
+    }
+    await api("/admin/products", p.id ? "PUT" : "POST", {
       ...d,
       ...(p.id ? { id: p.id } : {}),
-    }),
-  );
+    });
+  });
 }
 function categoryForm(c) {
   modal(
