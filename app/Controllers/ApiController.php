@@ -411,8 +411,8 @@ final class ApiController
             }
 
             if ($path === "/api/admin/categories" && $method === "POST") {
-                (new CategoryController(new \App\Models\CategoryModel($db)))->create($body);
-                respond(["ok" => true]);
+                $id = (new CategoryController(new \App\Models\CategoryModel($db)))->create($body);
+                respond(["ok" => true, "id" => $id], 201);
             }
             if ($path === "/api/admin/categories" && $method === "PUT") {
                 (new CategoryController(new \App\Models\CategoryModel($db)))->update($body);

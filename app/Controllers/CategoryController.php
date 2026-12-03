@@ -10,9 +10,9 @@ final class CategoryController
     {
     }
 
-    public function create(array $body): void
+    public function create(array $body): int
     {
-        $this->categories->create(text($body, "name", 100));
+        return $this->categories->create(text($body, "name", 100));
     }
 
     public function update(array $body): void
