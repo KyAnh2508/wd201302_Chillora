@@ -27,4 +27,17 @@ final class UserModel extends BaseModel
             [$name, $email, $passwordHash],
         );
     }
+
+    public function setCustomerActive(int $id, bool $active): bool
+    {
+        $status = $active ? "hoat_dong" : "khoa";
+        $updated = $this->run(
+            "UPDATE nguoi_dung SET trang_thai=? WHERE id_nguoi_dung=? AND vai_tro='khach_hang'",
+            [$status, $id],
+        );
+        return $updated->rowCount() > 0 || $this->row(
+            "SELECT id_nguoi_dung FROM nguoi_dung WHERE id_nguoi_dung=? AND vai_tro='khach_hang'",
+            [$id],
+        ) !== null;
+    }
 }
