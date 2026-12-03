@@ -30,9 +30,10 @@ final class CategoryModel extends BaseModel
         );
     }
 
-    public function create(string $name): void
+    public function create(string $name): int
     {
         $this->run("INSERT INTO danh_muc(ten_danh_muc) VALUES(?)", [$name]);
+        return (int) $this->db->lastInsertId();
     }
 
     public function rename(int $id, string $name): void
