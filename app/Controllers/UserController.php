@@ -35,7 +35,9 @@ final class UserController
         if ($a["trang_thai"] !== "hoat_dong") {
             fail("Tài khoản đã bị khóa.", 403);
         }
-        session_regenerate_id(true);
+        if (!session_regenerate_id(true)) {
+            fail("Không thể mở phiên đăng nhập mới.", 500);
+        }
         $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
         $_SESSION["csrf"] = bin2hex(random_bytes(24));
         respond(["user" => publicUser($a)]);
