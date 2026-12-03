@@ -188,14 +188,9 @@ final class ApiController
                 ],
             );
             $oid = (int) $db->lastInsertId();
-            foreach ($priced["rows"] as $r) {
-                query($db, "INSERT INTO chi_tiet_don_hang VALUES(?,?,?,?,?)", [
-                    $oid,
-                    $r["id"],
-                    $r["name"],
-                    $r["price"],
-                    $r["qty"],
-                ]);
+            $details = new \App\Models\OrderDetailModel($db);
+            foreach ($priced["rows"] as $row) {
+                $details->add($oid, $row);
             }
             query($db, "DELETE FROM gio_hang WHERE id_nguoi_dung=?", [
                 $a["id_nguoi_dung"],
