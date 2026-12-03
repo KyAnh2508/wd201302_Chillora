@@ -13,8 +13,12 @@ final class CouponController
 
     public function quote(array $body): array
     {
+        $code = text($body, "code", 50);
+        if (!preg_match('/^[A-Z0-9_-]+$/iD', $code)) {
+            fail("Mã chỉ gồm chữ, số, gạch ngang hoặc gạch dưới.");
+        }
         $priced = pricedItems($this->db, $body);
-        $off = (new CouponModel($this->db))->quote(text($body, "code", 50), $priced["total"]);
+        $off = (new CouponModel($this->db))->quote($code, $priced["total"]);
         return [
             "code" => $off["code"],
             "discount" => $off["amount"],
