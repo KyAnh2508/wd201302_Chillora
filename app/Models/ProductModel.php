@@ -52,6 +52,26 @@ final class ProductModel extends BaseModel
         );
         return $r ? $this->present($r) : null;
     }
+    public function exists(int $id): bool
+    {
+        return $this->row("SELECT id_san_pham FROM san_pham WHERE id_san_pham=?", [$id]) !== null;
+    }
+
+    public function create(array $values): void
+    {
+        $this->run(
+            "INSERT INTO san_pham(ten_san_pham,id_danh_muc,gia_ban,so_nguoi_min,so_nguoi_max,thoi_gian_phut,do_tuoi_min,mo_ta,anh_dai_dien,trang_thai) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            $values,
+        );
+    }
+
+    public function update(int $id, array $values): void
+    {
+        $this->run(
+            "UPDATE san_pham SET ten_san_pham=?,id_danh_muc=?,gia_ban=?,so_nguoi_min=?,so_nguoi_max=?,thoi_gian_phut=?,do_tuoi_min=?,mo_ta=?,anh_dai_dien=?,trang_thai=? WHERE id_san_pham=?",
+            [...$values, $id],
+        );
+    }
     private function positive(mixed $v): int
     {
         if (
