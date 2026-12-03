@@ -35,9 +35,11 @@ final class CategoryModel extends BaseModel
         $this->run("INSERT INTO danh_muc(ten_danh_muc) VALUES(?)", [$name]);
     }
 
-    public function rename(int $id, string $name): void
+    public function rename(int $id, string $name): bool
     {
-        $this->run("UPDATE danh_muc SET ten_danh_muc=? WHERE id_danh_muc=?", [$name, $id]);
+        $updated = $this->run("UPDATE danh_muc SET ten_danh_muc=? WHERE id_danh_muc=?", [$name, $id]);
+        return $updated->rowCount() > 0 ||
+            $this->row("SELECT id_danh_muc FROM danh_muc WHERE id_danh_muc=?", [$id]) !== null;
     }
 
     public function delete(int $id): void
