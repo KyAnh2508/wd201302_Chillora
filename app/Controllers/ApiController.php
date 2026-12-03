@@ -125,16 +125,8 @@ final class ApiController
             }
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
-            $priced = pricedItems($db, $body);
-            $off = discount($db, text($body, "code", 50), $priced["total"]);
-            respond([
-                "code" => $off["code"],
-                "discount" => $off["amount"],
-                "subtotal" => $priced["total"],
-                "total" => $priced["total"] - $off["amount"],
-            ]);
+            respond((new CouponController($db))->quote($body));
         }
-
         // [T05] Phụ trách theo phân công: Võ Dũng | Chốt đơn và chi tiết trong một transaction.
         if ($path === "/api/orders" && $method === "POST") {
             $a = authenticated($u);
