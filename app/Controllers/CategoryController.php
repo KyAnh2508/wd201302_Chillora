@@ -17,7 +17,10 @@ final class CategoryController
 
     public function update(array $body): void
     {
-        $this->categories->rename(num($body, "id", 1), text($body, "name", 100));
+        $id = num($body, "id", 1);
+        if (!$this->categories->rename($id, text($body, "name", 100))) {
+            fail("Không tìm thấy danh mục.", 404);
+        }
     }
 
     public function delete(int $id): void
