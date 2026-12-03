@@ -29,4 +29,19 @@ final class CategoryModel extends BaseModel
             $this->rows("SELECT * FROM danh_muc ORDER BY id_danh_muc"),
         );
     }
+
+    public function create(string $name): void
+    {
+        $this->run("INSERT INTO danh_muc(ten_danh_muc) VALUES(?)", [$name]);
+    }
+
+    public function rename(int $id, string $name): void
+    {
+        $this->run("UPDATE danh_muc SET ten_danh_muc=? WHERE id_danh_muc=?", [$name, $id]);
+    }
+
+    public function delete(int $id): void
+    {
+        $this->run("DELETE FROM danh_muc WHERE id_danh_muc=?", [$id]);
+    }
 }
