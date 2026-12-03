@@ -34,6 +34,9 @@ final class ProductController
     }
     public function show(int $id): array
     {
+        if ($id < 1 || $id > 4294967295) {
+            \fail("Không tìm thấy sản phẩm.", 404);
+        }
         $p = (new ProductModel($this->db))->find($id);
         if (!$p) {
             \fail("Không tìm thấy sản phẩm.", 404);
