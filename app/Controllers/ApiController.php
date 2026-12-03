@@ -75,54 +75,8 @@ final class ApiController
             respond(["ok" => true]);
         }
 
-        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
         if ($path === "/api/cart") {
-            $a = authenticated($u);
-            $uid = (int) $a["id_nguoi_dung"];
-            if ($method === "GET") {
-                respond([
-                    "items" => array_map(
-                        fn($r) => [
-                            "id" => (int) $r["id_san_pham"],
-                            "qty" => (int) $r["so_luong"],
-                        ],
-                        all(
-                            $db,
-                            "SELECT g.* FROM gio_hang g JOIN san_pham p USING(id_san_pham) WHERE g.id_nguoi_dung=? AND p.trang_thai='hien'",
-                            [$uid],
-                        ),
-                    ),
-                ]);
-            }
-            if ($method === "PUT") {
-                $items = $body["items"] ?? null;
-                if (
-                    !is_array($items) ||
-                    !array_is_list($items) ||
-                    count($items) > 100
-                ) {
-                    fail("Giỏ hàng không hợp lệ.");
-                }
-                $db->beginTransaction();
-                query(
-                    $db,
-                    "SELECT id_nguoi_dung FROM nguoi_dung WHERE id_nguoi_dung=? FOR UPDATE",
-                    [$uid],
-                );
-                $rows = $items ? pricedItems($db, $body)["rows"] : [];
-                query($db, "DELETE FROM gio_hang WHERE id_nguoi_dung=?", [
-                    $uid,
-                ]);
-                foreach ($rows as $r) {
-                    query($db, "INSERT INTO gio_hang VALUES(?,?,?)", [
-                        $uid,
-                        $r["id"],
-                        $r["qty"],
-                    ]);
-                }
-                $db->commit();
-                respond(["ok" => true]);
-            }
+            (new CartController(new \App\Models\CartModel($db)))->dispatch($u, $method, $body);
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
             $priced = pricedItems($db, $body);
