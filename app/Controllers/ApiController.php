@@ -287,9 +287,13 @@ final class ApiController
             }
             $exists = one(
                 $db,
-                "SELECT 1 FROM danh_gia WHERE id_don_hang=? AND id_san_pham=?",
+                "SELECT so_sao,noi_dung FROM danh_gia WHERE id_don_hang=? AND id_san_pham=?",
                 [$oid, $pid],
             );
+            if ($method === "POST" && $exists && (int) $exists["so_sao"] === $score && $exists["noi_dung"] === $content) {
+                $db->commit();
+                respond(["ok" => true]);
+            }
             if ($method === "POST" && $exists) {
                 fail("Bạn đã đánh giá món này. Hãy chọn sửa đánh giá.", 409);
             }
