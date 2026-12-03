@@ -57,7 +57,7 @@ try {
         ) {
             fail("Phiên yêu cầu đã thay đổi. Hãy tải lại trang.", 403);
         }
-        $limit = $path === "/api/admin/products" && $method === "POST" ? 2900000 : 200000;
+        $limit = $path === "/api/admin/products" && in_array($method, ["POST", "PUT"], true) ? 2900000 : 200000;
         if ((int) ($_SERVER["CONTENT_LENGTH"] ?? 0) > $limit) {
             fail("Dữ liệu gửi lên quá lớn.", 413);
         }

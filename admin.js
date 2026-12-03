@@ -330,7 +330,7 @@ function productForm(p) {
         [0, "Đã ẩn"],
       ],
       p.active,
-    )}<div class="wide">${input("image", "Đường dẫn ảnh (assets/ hoặc HTTPS)", p.image)}<div class="field" ${p.id ? "hidden" : ""}><label for="a-image-file">Tải ảnh sản phẩm</label><input id="a-image-file" type="file" accept="image/jpeg,image/png,image/webp"></div><p class="product-meta">Ví dụ: assets/catan.webp. Bỏ trống để dùng ảnh mặc định.</p><div class="field"><label for="a-description">Mô tả</label><textarea id="a-description" name="description" maxlength="3000" required>${esc(p.description)}</textarea></div><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu sản phẩm</button></div></form>`,
+    )}<div class="wide">${input("image", "Đường dẫn ảnh (assets/ hoặc HTTPS)", p.image)}<div class="field"><label for="a-image-file">Tải ảnh sản phẩm</label><input id="a-image-file" type="file" accept="image/jpeg,image/png,image/webp"></div><p class="product-meta">Ví dụ: assets/catan.webp. Bỏ trống để dùng ảnh mặc định.</p><div class="field"><label for="a-description">Mô tả</label><textarea id="a-description" name="description" maxlength="3000" required>${esc(p.description)}</textarea></div><div class="error" id="formError"></div><button class="btn full" type="submit">Lưu sản phẩm</button></div></form>`,
   );
   submitForm(async (d) => {
     const file = $("#a-image-file").files[0];

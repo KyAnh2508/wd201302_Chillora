@@ -59,6 +59,13 @@ final class ProductAdminController
         if (!$this->products->exists($id)) {
             fail("Không tìm thấy sản phẩm.", 404);
         }
-        $this->products->update($id, $v);
+        $upload = ProductImage::write($body["image_file"] ?? null);
+        $v[8] = $upload ?? $v[8];
+        try {
+            $this->products->update($id, $v);
+        } catch (\Throwable $error) {
+            ProductImage::remove($upload);
+            throw $error;
+        }
     }
 }
