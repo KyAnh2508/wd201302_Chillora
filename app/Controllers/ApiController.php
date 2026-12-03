@@ -336,67 +336,10 @@ final class ApiController
                 ]);
             }
 
-            // [T12,T16] Phụ trách theo phân công: Võ Dũng | Thêm/sửa dữ liệu sản phẩm; hiện nhận đường dẫn ảnh, chưa nhận file upload.
-            if (
-                $path === "/api/admin/products" &&
-                in_array($method, ["POST", "PUT"], true)
-            ) {
-                $min = num($body, "min_players", 1, 100);
-                $max = num($body, "max_players", 1, 100);
-                if ($min > $max) {
-                    fail("Số người tối thiểu lớn hơn tối đa.");
-                }
-                $image =
-                    text($body, "image", 255, false) ?:
-                    "assets/placeholder.svg";
-                $image = preg_replace("#^/assets/#", "assets/", $image);
-                if (
-                    !preg_match('#^assets/[a-zA-Z0-9_./-]+$#', $image) &&
-                    !preg_match('#^https://[^\s]+$#', $image)
-                ) {
-                    fail("Ảnh phải thuộc assets/ hoặc dùng HTTPS.");
-                }
-                if (str_contains($image, "..")) {
-                    fail("Đường dẫn ảnh không hợp lệ.");
-                }
-                $v = [
-                    text($body, "name", 150),
-                    num($body, "category", 1),
-                    num($body, "price", 0, 9999999999),
-                    $min,
-                    $max,
-                    num($body, "minutes", 1, 10000),
-                    num($body, "age", 0, 99),
-                    text($body, "description", 3000),
-                    $image,
-                    num($body, "active", 0, 1) ? "hien" : "an",
-                ];
-                if ($method === "POST") {
-                    query(
-                        $db,
-                        "INSERT INTO san_pham(ten_san_pham,id_danh_muc,gia_ban,so_nguoi_min,so_nguoi_max,thoi_gian_phut,do_tuoi_min,mo_ta,anh_dai_dien,trang_thai) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                        $v,
-                    );
-                } else {
-                    $id = num($body, "id", 1);
-                    if (
-                        !one(
-                            $db,
-                            "SELECT 1 FROM san_pham WHERE id_san_pham=?",
-                            [$id],
-                        )
-                    ) {
-                        fail("Không tìm thấy sản phẩm.", 404);
-                    }
-                    query(
-                        $db,
-                        "UPDATE san_pham SET ten_san_pham=?,id_danh_muc=?,gia_ban=?,so_nguoi_min=?,so_nguoi_max=?,thoi_gian_phut=?,do_tuoi_min=?,mo_ta=?,anh_dai_dien=?,trang_thai=? WHERE id_san_pham=?",
-                        [...$v, $id],
-                    );
-                }
+            if ($path === "/api/admin/products" && in_array($method, ["POST", "PUT"], true)) {
+                (new ProductAdminController(new \App\Models\ProductModel($db)))->save($method, $body);
                 respond(["ok" => true]);
             }
-
             // [T14] Phụ trách theo phân công: Võ Dũng | Ẩn sản phẩm để giữ lịch sử đơn; chưa có vòng đời file ảnh upload.
             if (
                 preg_match('#^/api/admin/products/(\d+)$#', $path, $m) &&
