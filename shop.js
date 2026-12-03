@@ -459,9 +459,9 @@ async function restoreCart() {
   cart = Object.fromEntries(r.items.map((i) => [i.id, i.qty]));
   for (const [id, qty] of Object.entries(guest))
     if (productBy(id)) cart[id] = Math.min(99, (cart[id] || 0) + qty);
+  await saveServerCart();
   localStorage.setItem("chillora_cart_owner", JSON.stringify(user.id));
   store();
-  await saveServerCart();
 }
 
 // [T19,UI] Phụ trách: Tuấn Kiệt (đăng xuất); Kỳ Anh (điều phối UI) | data-act nối nút trong view với hành động.
