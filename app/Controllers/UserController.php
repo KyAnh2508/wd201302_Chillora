@@ -19,8 +19,9 @@ final class UserController
             fail("Email không hợp lệ.");
         }
         if ($register) {
-            if (strlen($pw) < 8) {
-                fail("Mật khẩu cần ít nhất 8 ký tự.");
+            $passwordBytes = strlen($pw);
+            if ($passwordBytes < 8 || $passwordBytes > 72 || str_contains($pw, "\0")) {
+                fail("Mật khẩu phải dài từ 8 đến 72 byte và không chứa ký tự null.");
             }
             $this->users->create(
                 text($body, "name", 100),
