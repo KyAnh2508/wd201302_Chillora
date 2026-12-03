@@ -75,6 +75,9 @@ final class ApiController
             respond(["ok" => true]);
         }
 
+        if ($path === "/api/guest-cart" && $method === "POST") {
+            respond((new GuestCartController(new \App\Models\ProductModel($db)))->add($body));
+        }
         // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
         if ($path === "/api/cart") {
             $a = authenticated($u);

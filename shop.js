@@ -404,11 +404,12 @@ function about() {
   app.innerHTML = `<div class="container page"><div class="eyebrow">Our story</div><div class="detail"><div><h1>Good games.<br>Good company.</h1><p>Chillora là một concept cửa hàng board game dành cho những người yêu thích trò chơi trên bàn. Chúng tôi tin rằng một trò chơi hay có thể biến một buổi tối bình thường thành một kỷ niệm đáng nhớ.</p><p>Khám phá các trò chơi chiến thuật, thẻ bài, hợp tác và gia đình — mỗi hộp là một trải nghiệm riêng.</p><a class="btn" href="#shop">Tìm trò chơi của bạn ↗</a></div><div class="story-image" style="min-height:320px"></div></div></div>`;
 }
 
-function add(id, n = 1) {
+async function add(id, n = 1) {
   const p = productBy(id);
   if (!p) return toast("Sản phẩm không còn được hiển thị.");
   const qty = (cart[id] || 0) + n;
   if (qty > 99) return toast("Tối đa 99 sản phẩm mỗi dòng.");
+  if (!user) await api("/guest-cart", "POST", { id, qty: n });
   cart[id] = qty;
   store();
   toast("Đã thêm " + p.name + " vào giỏ");
@@ -470,8 +471,8 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.act,
     id = Number(b.dataset.id);
   try {
-    if (a === "add") add(id);
-    if (a === "detail-add") add(id, Number($("#detailQty").textContent));
+    if (a === "add") await add(id);
+    if (a === "detail-add") await add(id, Number($("#detailQty").textContent));
     if (a === "detail-plus")
       $("#detailQty").textContent = Math.min(
         99,
