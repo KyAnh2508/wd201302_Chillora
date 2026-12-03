@@ -340,16 +340,16 @@ final class ApiController
                 (new ProductAdminController(new \App\Models\ProductModel($db)))->save($method, $body);
                 respond(["ok" => true]);
             }
-            // [T14] Phụ trách theo phân công: Võ Dũng | Ẩn sản phẩm để giữ lịch sử đơn; chưa có vòng đời file ảnh upload.
+            // Giữ ảnh khi ẩn để lịch sử đơn và thao tác mở lại vẫn có thể dùng ảnh.
             if (
                 preg_match('#^/api/admin/products/(\d+)$#', $path, $m) &&
                 $method === "DELETE"
             ) {
-                query(
-                    $db,
-                    "UPDATE san_pham SET trang_thai='an' WHERE id_san_pham=?",
-                    [(int) $m[1]],
-                );
+                $id = (int) $m[1];
+                if (!(new \App\Models\ProductModel($db))->exists($id)) {
+                    fail("Không tìm thấy sản phẩm.", 404);
+                }
+                query($db, "UPDATE san_pham SET trang_thai='an' WHERE id_san_pham=?", [$id]);
                 respond(["ok" => true]);
             }
 
