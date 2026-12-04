@@ -28,7 +28,7 @@ Tài khoản quản trị mẫu: `admin@chillora.local` / `Chillora@2026`. `setu
 | Giao diện User, cắt ghép layout cho MVC | `ShopController.php`, `app/Views/shop/`, `shop.js` | Header/footer/dialog dùng chung; nội dung các trang trong `#app` |
 | Giao diện Admin, cắt ghép layout cho MVC | `AdminController.php`, `app/Views/admin/`, `admin.js` | Sidebar/topbar/dialog dùng chung; nội dung tab trong `#content` |
 
-Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cung cấp. Các mục GĐ2 trong bảng phân công là phần việc tiếp tục bàn giao, không tự đánh dấu tất cả đã hoàn thành. Đặc biệt: hiện form Product nhận **đường dẫn ảnh**, chưa có chức năng upload/xóa file ảnh; User/Cart/Order chưa tách riêng Model/Controller đầy đủ.
+Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cung cấp. Các mục GĐ2 trong bảng phân công là phần việc tiếp tục bàn giao, không tự đánh dấu tất cả đã hoàn thành. Đặc biệt: hiện form Product nhận **đường dẫn ảnh**, chưa có chức năng upload/xóa file ảnh; Cart/Order vẫn chưa tách riêng Model/Controller.
 
 ## 3. Bản đồ file
 
@@ -40,10 +40,12 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `app/Core/Database.php` | Một kết nối PDO mỗi request | config → BaseModel/API |
 | `app/Core/BaseModel.php` | Hàm query có tham số `?`, đọc một/nhiều dòng | ProductModel, CategoryModel |
 | `app/Core/BaseController.php` | Ghép page vào layout PHP, escape HTML | ShopController, AdminController |
+| `app/Models/UserModel.php` | Tìm, tạo, liệt kê và cập nhật trạng thái tài khoản khách | nguoi_dung → UserController |
+| `app/Controllers/UserController.php` | Đăng ký/đăng nhập/đăng xuất, tài khoản hiện tại và danh sách khách Admin | ApiController → UserModel |
 | `app/Models/ProductModel.php` | SQL sản phẩm: danh sách, chi tiết, tìm kiếm, lọc | san_pham + danh_muc → ProductController |
 | `app/Models/CategoryModel.php` | SQL danh mục và ánh xạ ảnh minh họa | danh_muc → ProductController/API |
 | `app/Controllers/ProductController.php` | Nhận bộ lọc/ID, gọi Model | ApiController → JSON sản phẩm |
-| `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | Models, api_helpers, PDO |
+| `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | UserController, ProductController, api_helpers |
 | `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá, mã giảm, trình bày đơn | ApiController và MySQL |
 | `app/Views/shop/layouts/main.php` | Khung trang User | head → header → page → footer → dialogs |
 | `app/Views/shop/pages/app.php` | Vùng chứa `<main id="app">` | shop.js đưa nội dung trang vào đây |
@@ -229,7 +231,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 `PHAN-CONG.md` là bảng 19 nhiệm vụ của bản ba người. Thứ tự code nên là Core → Model → Controller/API → View, vì View cần contract dữ liệu ổn định.
 
 - Võ Dũng: giữ nền tảng Product/Category/Order; hoàn thiện thêm/sửa/ẩn Product và xử lý vòng đời file ảnh.
-- Tuấn Kiệt: nhận User/Cart, đăng ký/đăng nhập/phân quyền/đăng xuất và sửa/xóa Category. Hiện các nghiệp vụ đã có route hoạt động để đọc/kiểm tra; tiếp tục tách UserModel/CartModel và controller riêng khi làm nhiệm vụ BaseModel/BaseController.
+- Tuấn Kiệt: nhận User/Cart, đăng ký/đăng nhập/phân quyền/đăng xuất và sửa/xóa Category. UserModel/UserController đã tách truy vấn tài khoản và nghiệp vụ User khỏi ApiController; CartModel vẫn là phần cần tách riêng.
 - Kỳ Anh: Product có điều kiện, các view User/Admin, khung layout và tài liệu kết nối.
 
 Bản dự phòng hai người giữ cùng chức năng hiện tại, đổi trách nhiệm theo ảnh hai người: User/Cart và Category chuyển về Võ Dũng; đăng ký/đăng nhập/đăng xuất chuyển về Kỳ Anh. Không coi ZIP backup là bản đã hoàn thành mọi hạng mục GĐ2.

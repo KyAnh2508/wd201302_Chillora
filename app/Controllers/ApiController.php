@@ -2,8 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use DateTimeImmutable;
-// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Giữ các nghiệp vụ đang chạy; public Product đã tách Model/Controller.
-// Các nghiệp vụ khác vẫn dùng helper PDO trong Support/api_helpers.php; không coi là đã tách Model toàn bộ.
+// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | User/Product đã tách Model/Controller; các nghiệp vụ còn lại tiếp tục dùng helper PDO.
 final class ApiController
 {
     public function dispatch(
@@ -27,52 +26,23 @@ final class ApiController
             respond((new ProductController($db))->show((int) $m[1]));
         }
         if ($path === "/api/me" && $method === "GET") {
-            respond(["user" => publicUser($u)]);
+            respond((new UserController($db))->current($u));
         }
 
-        // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng ký/đăng nhập; liên kết nguoi_dung và phiên PHP.
         if (
             in_array($path, ["/api/register", "/api/login"], true) &&
             $method === "POST"
         ) {
-            $email = strtolower(text($body, "email", 254));
-            $pw = text($body, "password", 128);
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                fail("Email không hợp lệ.");
-            }
-            if ($path === "/api/register") {
-                if (strlen($pw) < 8) {
-                    fail("Mật khẩu cần ít nhất 8 ký tự.");
-                }
-                query(
-                    $db,
-                    "INSERT INTO nguoi_dung(ho_ten,email,mat_khau_hash) VALUES(?,?,?)",
-                    [
-                        text($body, "name", 100),
-                        $email,
-                        password_hash($pw, PASSWORD_DEFAULT),
-                    ],
-                );
-            }
-            $a = one($db, "SELECT * FROM nguoi_dung WHERE email=?", [$email]);
-            if (!$a || !password_verify($pw, $a["mat_khau_hash"])) {
-                fail("Email hoặc mật khẩu không đúng.", 401);
-            }
-            if ($a["trang_thai"] !== "hoat_dong") {
-                fail("Tài khoản đã bị khóa.", 403);
-            }
-            session_regenerate_id(true);
-            $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["user" => publicUser($a)]);
+            $users = new UserController($db);
+            respond(
+                $path === "/api/register"
+                    ? $users->register($body)
+                    : $users->login($body),
+            );
         }
 
-        // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
-            unset($_SESSION["user_id"]);
-            session_regenerate_id(true);
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["ok" => true]);
+            respond((new UserController($db))->logout());
         }
 
         // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
@@ -319,19 +289,7 @@ final class ApiController
                     "products" => productRows($db, true),
                     "categories" => categories($db),
                     "orders" => listOrders($db),
-                    "customers" => array_map(
-                        fn($r) => [
-                            "id" => (int) $r["id_nguoi_dung"],
-                            "name" => $r["ho_ten"],
-                            "email" => $r["email"],
-                            "active" =>
-                                $r["trang_thai"] === "hoat_dong" ? 1 : 0,
-                        ],
-                        all(
-                            $db,
-                            "SELECT * FROM nguoi_dung WHERE vai_tro='khach_hang' ORDER BY id_nguoi_dung DESC",
-                        ),
-                    ),
+                    "customers" => (new UserController($db))->customers(),
                     "coupons" => couponRows($db),
                 ]);
             }
@@ -444,15 +402,12 @@ final class ApiController
                 preg_match('#^/api/admin/customers/(\d+)$#', $path, $m) &&
                 $method === "PUT"
             ) {
-                query(
-                    $db,
-                    "UPDATE nguoi_dung SET trang_thai=? WHERE id_nguoi_dung=? AND vai_tro='khach_hang'",
-                    [
-                        num($body, "active", 0, 1) ? "hoat_dong" : "khoa",
+                respond(
+                    (new UserController($db))->setCustomerActive(
                         (int) $m[1],
-                    ],
+                        $body,
+                    ),
                 );
-                respond(["ok" => true]);
             }
             if (preg_match('#^/api/admin/orders/(\d+)$#', $path, $m)) {
                 $id = (int) $m[1];
