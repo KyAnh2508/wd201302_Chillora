@@ -35,7 +35,8 @@ let products = [],
   couponCode = read("chillora_coupon", ""),
   discountAmount = 0,
   cartSyncTimer,
-  routeVersion = 0;
+  routeVersion = 0,
+  couponRequest = 0;
 const app = $("#app"),
   dialog = $("#dialog");
 function read(k, f) {
@@ -193,12 +194,13 @@ function bindCoupon() {
   if (couponCode) updateCoupon();
 }
 async function updateCoupon() {
-  discountAmount = 0;
-  const v = routeVersion,
+  const request = ++couponRequest,
+    v = routeVersion,
     code = couponCode;
+  discountAmount = 0;
+  paintTotals();
   if (!code) {
     localStorage.setItem("chillora_coupon", JSON.stringify(""));
-    paintTotals();
     return true;
   }
   try {
@@ -206,7 +208,13 @@ async function updateCoupon() {
       code,
       items: lines().map(({ id, qty }) => ({ id, qty })),
     });
-    if (v !== routeVersion || code !== couponCode) return false;
+    if (
+      v !== routeVersion ||
+      request !== couponRequest ||
+      code !== couponCode
+    ) {
+      return false;
+    }
     discountAmount = r.discount;
     localStorage.setItem("chillora_coupon", JSON.stringify(code));
     if ($("#couponFeedback"))
@@ -215,7 +223,13 @@ async function updateCoupon() {
     paintTotals();
     return true;
   } catch (e) {
-    if (v !== routeVersion) return false;
+    if (
+      v !== routeVersion ||
+      request !== couponRequest ||
+      code !== couponCode
+    ) {
+      return false;
+    }
     couponCode = "";
     localStorage.setItem("chillora_coupon", JSON.stringify(""));
     if ($("#couponFeedback")) $("#couponFeedback").textContent = e.message;

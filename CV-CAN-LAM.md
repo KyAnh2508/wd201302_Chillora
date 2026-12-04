@@ -65,11 +65,11 @@ Yêu cầu thực hiện: đưa bản hiện có lên GitHub trước, loại s�
 
 ### GĐ 3
 
-- [ ] **Dòng 46 — Thêm sản phẩm vào giỏ**
-- [ ] **Dòng 47 — Tăng/giảm số lượng, xóa sản phẩm**
-- [ ] **Dòng 48 — Lưu, gộp giỏ khi đăng nhập**
-- [ ] **Dòng 52 — Áp mã, kiểm tra và quản lý mã**
-- [ ] **Dòng 57 — Đánh giá, sửa đánh giá sau mua**
+- [x] **Dòng 46 — Thêm sản phẩm vào giỏ**
+- [x] **Dòng 47 — Tăng/giảm số lượng, xóa sản phẩm**
+- [x] **Dòng 48 — Lưu, gộp giỏ khi đăng nhập**
+- [x] **Dòng 52 — Áp mã, kiểm tra và quản lý mã**
+- [x] **Dòng 57 — Đánh giá, sửa đánh giá sau mua**
 
 ## Cả nhóm
 
