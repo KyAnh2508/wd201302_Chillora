@@ -166,7 +166,23 @@ final class CouponController
 
     public function delete(int $id): array
     {
-        (new CouponModel($this->db))->delete($id);
+        $model = new CouponModel($this->db);
+        $this->db->beginTransaction();
+        try {
+            if (!$model->findById($id, true)) {
+                fail("Không tìm thấy mã.", 404);
+            }
+            if ($model->usageCount($id, true) > 0) {
+                fail("Mã đã được gắn với đơn hàng, không thể xóa.", 409);
+            }
+            $model->delete($id);
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $e;
+        }
         return ["ok" => true];
     }
 }

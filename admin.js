@@ -54,6 +54,22 @@ function modal(title, body) {
 function close() {
   if ($("#dialog").open) $("#dialog").close();
 }
+function dateTimeInVietnam(date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Ho_Chi_Minh",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .formatToParts(date)
+      .map(({ type, value }) => [type, value]),
+  );
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
 // [T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng nhập Admin dùng cùng API /login và kiểm tra role.
 function login() {
   close();
@@ -373,8 +389,8 @@ function couponForm(c) {
     min: 0,
     max: 0,
     limit: 0,
-    start: new Date().toISOString().slice(0, 16),
-    end: "2036-01-01T00:00",
+    start: dateTimeInVietnam(new Date()),
+    end: dateTimeInVietnam(new Date(Date.now() + 365 * 86400000)),
     active: 1,
   };
   modal(

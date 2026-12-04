@@ -214,7 +214,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | GET `/catalog`, `/products`, `/products/{id}` | loadCatalog, shop, detail | Đọc sản phẩm/danh mục |
 | GET `/me`; POST `/register`, `/login`, `/logout` | shop/admin đăng nhập | Phiên PHP, vai trò |
 | GET/PUT `/cart` | restoreCart, saveServerCart | Giỏ theo tài khoản |
-| POST `/coupons/check`; POST `/orders` | giỏ, checkout | Tính mã, chốt đơn từ giá MySQL |
+| POST `/coupons/check`; POST `/orders` | giỏ, checkout | Kiểm tra mã; chốt đơn xác thực lại mã, thời hạn, mức đơn và lượt dùng bằng dữ liệu MySQL |
 | GET `/my-orders`; POST `/track` | account, track | Chỉ đơn của tài khoản |
 | GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đánh giá sau mua |
 | GET `/admin/data` | admin refresh | Dữ liệu các tab Admin |
@@ -222,7 +222,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | POST/PUT `/admin/categories`; DELETE `/admin/categories/{id}` | form/bảng Category | Thêm/sửa/xóa danh mục trống |
 | GET/PUT `/admin/orders/{id}` | chi tiết/cập nhật đơn | Chuyển trạng thái hợp lệ |
 | PUT `/admin/customers/{id}` | khách hàng | Khóa/mở tài khoản khách |
-| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | Quản lý điều kiện và lượt dùng |
+| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | CRUD điều kiện; mã đã gắn đơn không được xóa, đổi tên |
 
 `api-client.js` giữ CSRF từ phản hồi JSON, gửi header cho POST/PUT/DELETE. Khi sửa API phải giữ `credentials: 'same-origin'` và contract JSON. Không đưa `mat_khau_hash` ra API. Tiền gửi từ frontend chỉ để phát hiện giá đổi; máy chủ tự tính lại giá và giảm giá.
 

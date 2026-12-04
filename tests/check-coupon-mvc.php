@@ -71,6 +71,28 @@ try {
     $seed->execute(["LIMITED", "so_tien", 5000, 0, null, $start, $end, 1, "bat"]);
     $limitedId = (int) $db->lastInsertId();
     $seed->execute(["OFF", "so_tien", 5000, 0, null, $start, $end, null, "tat"]);
+    $seed->execute([
+        "EXPIRED",
+        "so_tien",
+        5000,
+        0,
+        null,
+        date("Y-m-d H:i:s", $now - 172800),
+        date("Y-m-d H:i:s", $now - 86400),
+        null,
+        "bat",
+    ]);
+    $seed->execute([
+        "SCHEDULED",
+        "so_tien",
+        5000,
+        0,
+        null,
+        date("Y-m-d H:i:s", $now + 86400),
+        date("Y-m-d H:i:s", $now + 172800),
+        null,
+        "bat",
+    ]);
     $controller = new App\Controllers\CouponController($db);
     $model = new App\Models\CouponModel($db);
 
@@ -97,6 +119,16 @@ try {
         fn() => $controller->discount("OFF", 10000),
         400,
         "mã đã tắt",
+    );
+    expectCouponError(
+        fn() => $controller->discount("EXPIRED", 10000),
+        400,
+        "mã hết hạn",
+    );
+    expectCouponError(
+        fn() => $controller->discount("SCHEDULED", 10000),
+        400,
+        "mã chưa đến thời gian sử dụng",
     );
 
     $order = $db->prepare(
@@ -162,6 +194,16 @@ try {
             $listed["LIMITED"]["used"] === 1 &&
             $listed["LIMITED"]["ever_used"] === 2,
         "Contract danh sách mã Admin không đúng.",
+    );
+    expectCouponError(
+        fn() => $controller->delete($limitedId),
+        409,
+        "không xóa mã đã gắn với đơn hàng",
+    );
+    expectCouponError(
+        fn() => $controller->delete(999999),
+        404,
+        "xóa mã không tồn tại",
     );
     $deleteCoupon = $newCoupon;
     $deleteCoupon["code"] = "DELETE_ME";
