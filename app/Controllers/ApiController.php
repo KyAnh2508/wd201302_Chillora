@@ -61,6 +61,9 @@ final class ApiController
             if ($a["trang_thai"] !== "hoat_dong") {
                 fail("Tài khoản đã bị khóa.", 403);
             }
+            (new \App\Models\CartModel($db))->mergeSessionIntoUser(
+                (int) $a["id_nguoi_dung"],
+            );
             session_regenerate_id(true);
             $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
@@ -70,29 +73,38 @@ final class ApiController
         // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
             unset($_SESSION["user_id"]);
+            (new \App\Models\CartModel($db))->clearSession();
             session_regenerate_id(true);
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
             respond(["ok" => true]);
         }
 
-        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
+        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Giỏ khách lưu session, giỏ tài khoản lưu MySQL.
         if ($path === "/api/cart") {
+            $cart = new \App\Models\CartModel($db);
+            if (!$u) {
+                if ($method === "GET") {
+                    respond(["items" => $cart->sessionItems()]);
+                }
+                if ($method === "PUT") {
+                    $items = $body["items"] ?? null;
+                    if (
+                        !is_array($items) ||
+                        !array_is_list($items) ||
+                        count($items) > 100
+                    ) {
+                        fail("Giỏ hàng không hợp lệ.");
+                    }
+                    $rows = $items ? pricedItems($db, $body)["rows"] : [];
+                    $cart->replaceSessionItems($rows);
+                    respond(["ok" => true]);
+                }
+                fail("Phương thức giỏ hàng không được hỗ trợ.", 405);
+            }
             $a = authenticated($u);
             $uid = (int) $a["id_nguoi_dung"];
             if ($method === "GET") {
-                respond([
-                    "items" => array_map(
-                        fn($r) => [
-                            "id" => (int) $r["id_san_pham"],
-                            "qty" => (int) $r["so_luong"],
-                        ],
-                        all(
-                            $db,
-                            "SELECT g.* FROM gio_hang g JOIN san_pham p USING(id_san_pham) WHERE g.id_nguoi_dung=? AND p.trang_thai='hien'",
-                            [$uid],
-                        ),
-                    ),
-                ]);
+                respond(["items" => $cart->itemsForUser($uid)]);
             }
             if ($method === "PUT") {
                 $items = $body["items"] ?? null;
