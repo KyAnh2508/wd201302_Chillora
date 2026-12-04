@@ -39,7 +39,9 @@ let products = [],
   couponRequest = 0,
   couponBusy = false,
   couponOptions = [],
-  couponLoading = false;
+  couponLoading = false,
+  couponDraft = "",
+  couponPersonalized = false;
 const app = $("#app"),
   dialog = $("#dialog");
 // [GD2-32,33,35] Phụ trách: Kỳ Anh | Các view dùng chung trạng thái tải/lỗi và tiêu đề, nhận dữ liệu qua api().
@@ -103,6 +105,7 @@ function closeDialog() {
   if (dialog.open) dialog.close();
 }
 function showDialog(title, body) {
+  dialog.classList.remove("voucher-dialog");
   $("#dialogBody").innerHTML =
     `<div class="dialog-head"><h2>${esc(title)}</h2><button class="icon-btn" data-act="close" aria-label="Đóng">×</button></div>${body}`;
   if (!dialog.open) dialog.showModal();
@@ -218,38 +221,63 @@ function total() {
   return lines().reduce((a, x) => a + x.p.price * x.qty, 0);
 }
 function couponPanel() {
-  return `<section class="coupon-picker" aria-labelledby="couponHeading"><h3 id="couponHeading">Mã giảm giá</h3><p class="product-meta">Chọn một mã phù hợp với đơn hàng.</p><div id="couponChoices" class="coupon-choices" aria-live="polite"><p class="product-meta">Đang tải mã giảm giá…</p></div><p class="coupon-feedback" id="couponFeedback" role="status">Mỗi đơn dùng tối đa một mã.</p><button class="text-btn" type="button" data-act="remove-coupon" ${couponCode ? "" : "hidden"} id="removeCoupon">Bỏ mã</button></section>`;
+  return `<section class="coupon-picker"><button type="button" class="voucher-trigger" data-act="open-coupons"><span><span class="voucher-symbol" aria-hidden="true">%</span> Mã giảm giá</span><span id="couponSummary">Chọn mã giảm giá</span></button><p class="coupon-feedback" id="couponFeedback" role="status">Mỗi đơn dùng tối đa một mã.</p><button class="text-btn" type="button" data-act="remove-coupon" ${couponCode ? "" : "hidden"} id="removeCoupon">Bỏ mã</button></section>`;
 }
-// [CHON-MA] Kỳ Anh | API trả điều kiện theo giá thật; View hiển thị mã và gửi mã người dùng chọn để kiểm tra lại.
+// [VOUCHER-TK] Kỳ Anh | Chọn nháp trong hộp thoại, chỉ áp mã khi xác nhận; lượt dùng theo tài khoản.
 function paintCouponChoices() {
   const target = $("#couponChoices");
   if (!target || couponLoading) return;
-  const date = value => new Intl.DateTimeFormat("vi-VN", {dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh"}).format(new Date(value));
-  target.innerHTML = couponOptions.length ? couponOptions.map(c => {
-    const selected = couponCode === c.code;
+  const date = value => new Intl.DateTimeFormat("vi-VN", {day:"2-digit", month:"2-digit", year:"numeric", timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
+  const card = c => {
     const offer = c.type === "percent" ? `Giảm ${c.value}%` : `Giảm ${money(c.value)}`;
-    return `<article class="coupon-option ${selected ? "is-selected" : ""} ${c.eligible ? "" : "is-unavailable"}"><div><strong class="coupon-code">${esc(c.code)}</strong><p class="coupon-offer">${esc(offer)}${c.type === "percent" && c.max !== null ? ` · tối đa ${money(c.max)}` : ""}</p><p class="coupon-condition">Đơn tối thiểu ${money(c.min)}<br>Từ ${esc(date(c.start))} đến ${esc(date(c.end))}<br>${c.limit !== null ? `Đã dùng ${c.used}/${c.limit} lượt · Còn ${c.remaining} lượt` : `Đã dùng ${c.used} lượt · Không giới hạn`}</p><p class="coupon-status">${c.eligible ? `Đơn này được giảm ${money(c.discount)}` : esc(c.reason)}</p></div><button class="btn secondary small" type="button" data-act="choose-coupon" data-code="${esc(c.code)}" aria-pressed="${selected}" aria-label="${selected ? "Đã chọn" : "Chọn mã"} ${esc(c.code)}" ${!c.eligible || selected || couponBusy ? "disabled" : ""}>${selected ? "Đã chọn" : c.eligible ? "Chọn mã" : "Chưa đủ điều kiện"}</button></article>`;
-  }).join("") : '<p class="product-meta">Hiện chưa có mã giảm giá.</p>';
+    const usage = c.limit === null ? "Không giới hạn lượt mỗi tài khoản" : couponPersonalized ? `Bạn đã dùng ${c.used}/${c.limit} lượt · Còn ${c.remaining} lượt` : `Mỗi tài khoản dùng tối đa ${c.limit} lượt`;
+    return `<label class="voucher-card ${c.eligible ? "" : "is-unavailable"}"><span class="voucher-ticket" aria-hidden="true"><b>${c.type === "percent" ? `${c.value}%` : money(c.value)}</b><small>CHILLORA</small></span><span class="voucher-details"><strong>${esc(offer)}</strong>${c.type === "percent" && c.max !== null ? `<span>Tối đa ${money(c.max)}</span>` : ""}<span>Đơn tối thiểu ${money(c.min)}</span><span class="voucher-code">${esc(c.code)}</span><span>${esc(usage)}</span><small>Hiệu lực ${esc(date(c.start))} – ${esc(date(c.end))}</small>${!c.eligible ? `<span class="voucher-reason">${esc(c.reason)}</span>` : ""}</span><input type="radio" name="voucher" value="${esc(c.code)}" aria-label="Chọn mã ${esc(c.code)}" ${couponDraft === c.code ? "checked" : ""} ${!c.eligible || couponBusy ? "disabled" : ""}></label>`;
+  };
+  const available = couponOptions.filter(c=>c.eligible), unavailable = couponOptions.filter(c=>!c.eligible);
+  target.innerHTML = `<label class="voucher-none"><input type="radio" name="voucher" value="" ${couponDraft ? "" : "checked"}> Không dùng mã giảm giá</label>` + (couponOptions.length ? `${available.length ? `<h3>Mã có thể dùng</h3>${available.map(card).join("")}` : ""}${unavailable.length ? `<h3>Mã chưa đủ điều kiện</h3>${unavailable.map(card).join("")}` : ""}` : '<p class="product-meta">Hiện chưa có mã giảm giá.</p>');
+  target.querySelectorAll('input[name="voucher"]').forEach(input => input.onchange = () => {couponDraft = input.value;paintVoucherFooter();});
+  paintVoucherFooter();
+}
+function paintVoucherFooter() {
+  const selected = couponOptions.find(c=>c.code === couponDraft);
+  if ($("#voucherSavings")) $("#voucherSavings").textContent = selected ? `Tiết kiệm ${money(selected.discount)}` : "Chọn tối đa 1 mã";
+  if ($("#confirmCoupon")) $("#confirmCoupon").disabled = couponLoading || couponBusy;
+}
+function openCoupons() {
+  couponDraft = couponCode;
+  showDialog("Chọn mã giảm giá", `<div id="voucherPicker"><p class="product-meta">Chọn một ưu đãi cho đơn hàng của bạn.${user ? "" : " Đăng nhập khi đặt hàng để kiểm tra lượt dùng của tài khoản."}</p><div id="couponChoices" class="voucher-list" aria-live="polite"></div><p class="error" id="voucherError" role="alert"></p><div class="voucher-footer"><strong id="voucherSavings">Chọn tối đa 1 mã</strong><div class="actions"><button class="btn secondary" type="button" data-act="close">Hủy</button><button class="btn" id="confirmCoupon" type="button" data-act="confirm-coupon" disabled>Áp dụng</button></div></div></div>`);
+  dialog.classList.add("voucher-dialog");
+  loadCouponOptions();
+}
+async function loadCouponOptions() {
+  const version = routeVersion, target = $("#couponChoices");
+  if (!target) return;
+  couponLoading = true;
+  target.innerHTML = '<p class="product-meta">Đang tải mã giảm giá…</p>';
+  paintVoucherFooter();
+  try {
+    const result = await api("/coupons/available", "POST", {items: lines().map(({id, qty}) => ({id, qty}))});
+    if (version !== routeVersion || !target.isConnected) return;
+    couponOptions = result.coupons;
+    couponPersonalized = result.personalized;
+    if (!couponOptions.some(c=>c.code === couponDraft && c.eligible)) couponDraft = "";
+    couponLoading = false;
+    paintCouponChoices();
+  } catch(error) {
+    if (version !== routeVersion || !target.isConnected) return;
+    couponLoading = false;
+    target.innerHTML = `<p class="error" role="alert">${esc(error.message)}</p><button class="text-btn" type="button" data-act="retry-coupons">Tải lại mã giảm giá</button>`;
+    // Người dùng vẫn có thể xác nhận không dùng mã khi tải danh sách lỗi.
+    couponDraft = "";
+    paintVoucherFooter();
+  }
 }
 function totals() {
   return `<div class="total"><span>Tiền hàng</span><strong>${money(total())}</strong></div><div class="order-row" id="discountLine" ${discountAmount ? "" : "hidden"}><span>Giảm giá</span><strong id="discountValue">−${money(discountAmount)}</strong></div><div class="total"><span>Tổng cộng</span><strong id="grandTotal">${money(total() - discountAmount)}</strong></div>`;
 }
 function bindCoupon() {
-  if (!$("#couponChoices")) return;
-  const version = routeVersion, target = $("#couponChoices");
-  couponOptions = [];
-  couponLoading = true;
-  target.innerHTML = '<p class="product-meta">Đang tải mã giảm giá…</p>';
-  api("/coupons/available", "POST", {items: lines().map(({id, qty}) => ({id, qty}))}).then(result => {
-    if (version !== routeVersion || !target.isConnected) return;
-    couponOptions = result.coupons;
-    couponLoading = false;
-    paintCouponChoices();
-  }).catch(error => {
-    if (version !== routeVersion || !target.isConnected) return;
-    couponLoading = false;
-    target.innerHTML = `<p class="error" role="alert">${esc(error.message)}</p><button class="text-btn" type="button" data-act="retry-coupons">Tải lại mã giảm giá</button>`;
-  });
+  if (!$("#couponSummary")) return;
+  paintTotals();
   if (couponCode) updateCoupon();
 }
 // [GD3-36] Phụ trách: Kỳ Anh | View chỉ nhận tổng/giảm từ API; bỏ phản hồi mã cũ khi người dùng đổi/bỏ mã.
@@ -260,7 +288,7 @@ async function updateCoupon() {
   paintTotals();
   paintCouponChoices();
   try {
-    if (!code) { localStorage.setItem("chillora_coupon", JSON.stringify("")); paintTotals(); return true; }
+    if (!code) { localStorage.setItem("chillora_coupon", JSON.stringify("")); if ($("#couponFeedback")) $("#couponFeedback").textContent = "Không dùng mã giảm giá."; paintTotals(); return true; }
     if ($("#couponFeedback")) $("#couponFeedback").textContent = "Đang kiểm tra mã…";
     const result = await api("/coupons/check", "POST", {code, items: lines().map(({id, qty}) => ({id, qty}))});
     if (version !== routeVersion || request !== couponRequest || code !== couponCode) return false;
@@ -290,6 +318,7 @@ function paintTotals() {
     $("#discountValue").textContent = "−" + money(discountAmount);
   if ($("#discountLine")) $("#discountLine").hidden = !discountAmount;
   if ($("#removeCoupon")) $("#removeCoupon").hidden = !couponCode;
+  if ($("#couponSummary")) $("#couponSummary").textContent = couponCode ? `${couponCode} · Đổi mã` : "Chọn mã giảm giá";
 }
 // [GD3-35] Phụ trách: Kỳ Anh | View giỏ đọc lines(), gọi hành động giỏ hiện có; backend thuộc Võ Dũng.
 function cartPage() {
@@ -612,10 +641,20 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "close") closeDialog();
     if (a === "auth-switch") auth(Boolean(id));
-    if (a === "retry-coupons") bindCoupon();
-    if (a === "choose-coupon" && !couponBusy) {
-      couponCode = b.dataset.code;
-      await updateCoupon();
+    if (a === "open-coupons") openCoupons();
+    if (a === "retry-coupons") loadCouponOptions();
+    if (a === "confirm-coupon" && !couponBusy && !couponLoading) {
+      const picker = $("#voucherPicker");
+      couponCode = couponDraft;
+      const applied = await updateCoupon();
+      if (!picker?.isConnected) return;
+      if (applied) closeDialog();
+      else {
+        const message = $("#couponFeedback")?.textContent || "Mã không còn hợp lệ. Vui lòng chọn lại.";
+        couponDraft = "";
+        await loadCouponOptions();
+        if ($("#voucherError")) $("#voucherError").textContent = message;
+      }
     }
     if (a === "remove-coupon") {
       couponRequest++;
@@ -658,7 +697,7 @@ $("#searchBtn").onclick = () => {
     go("shop?" + new URLSearchParams(new FormData(e.target)));
   };
 };
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => {closeDialog();route();});
 (async () => {
   loadingView();
   try {

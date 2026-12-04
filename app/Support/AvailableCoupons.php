@@ -7,16 +7,16 @@ use PDO;
 // [CHON-MA] Kỳ Anh | Danh sách mã công khai theo giỏ; dùng chung discount() với bước áp mã/chốt đơn.
 final class AvailableCoupons
 {
-    public static function forCart(PDO $db, int $subtotal): array
+    public static function forCart(PDO $db, int $subtotal, ?int $userId = null): array
     {
-        $statement = $db->prepare("SELECT m.*,(SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia AND d.trang_thai<>'da_huy') AS used FROM ma_giam_gia m WHERE m.trang_thai='bat' AND m.ket_thuc>? ORDER BY m.id_ma_giam_gia DESC");
-        $statement->execute([date('Y-m-d H:i:s')]);
+        $statement = $db->prepare("SELECT m.*,(SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia AND d.id_nguoi_dung=? AND d.trang_thai<>'da_huy') AS used FROM ma_giam_gia m WHERE m.trang_thai='bat' AND m.ket_thuc>? ORDER BY m.id_ma_giam_gia DESC");
+        $statement->execute([$userId, date('Y-m-d H:i:s')]);
         $coupons = [];
         foreach ($statement->fetchAll(PDO::FETCH_ASSOC) as $row) {
             $reason = '';
             $amount = 0;
             try {
-                $amount = \discount($db, $row['ma_code'], $subtotal)['amount'];
+                $amount = \discount($db, $row['ma_code'], $subtotal, false, $userId)['amount'];
             } catch (\ApiError $error) {
                 $reason = $error->getMessage();
             }
@@ -37,6 +37,6 @@ final class AvailableCoupons
             ];
         }
         usort($coupons, fn($a, $b) => ($b['eligible'] <=> $a['eligible']) ?: ($b['discount'] <=> $a['discount']));
-        return ['coupons' => $coupons, 'subtotal' => $subtotal];
+        return ['coupons' => $coupons, 'subtotal' => $subtotal, 'personalized' => $userId !== null];
     }
 }

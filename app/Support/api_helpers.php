@@ -226,7 +226,8 @@ function pricedItems(PDO $db, array $body, bool $lock = false): array
     return ["rows" => $rows, "total" => $total];
 }
 // [MA-GIAM-GIA] Phụ trách phối hợp: Võ Dũng | Kiểm tra hạn, mức đơn và lượt sử dụng; khóa mã khi chốt đơn.
-function discount(PDO $db, string $code, int $total, bool $lock = false): array
+// [VOUCHER-TK] Kỳ Anh | Giới hạn theo tài khoản trong phiên/đơn; khách chỉ xem trước mức giảm.
+function discount(PDO $db, string $code, int $total, bool $lock = false, ?int $userId = null): array
 {
     if ($code === "") {
         return ["id" => null, "amount" => 0, "code" => ""];
@@ -255,13 +256,14 @@ function discount(PDO $db, string $code, int $total, bool $lock = false): array
                 "₫.",
         );
     }
-    $used = (int) query(
+    $userId ??= isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+    $used = $userId === null ? 0 : (int) query(
         $db,
-        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=? AND trang_thai<>'da_huy'",
-        [$c["id_ma_giam_gia"]],
+        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=? AND id_nguoi_dung=? AND trang_thai<>'da_huy'",
+        [$c["id_ma_giam_gia"], $userId],
     )->fetchColumn();
     if ($c["gioi_han_luot"] !== null && $used >= (int) $c["gioi_han_luot"]) {
-        fail("Mã giảm giá đã hết lượt.");
+        fail("Tài khoản của bạn đã dùng hết lượt của mã này.");
     }
     $amount =
         $c["loai_giam"] === "phan_tram"

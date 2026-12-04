@@ -126,7 +126,7 @@ final class ApiController
         }
         if ($path === "/api/coupons/available" && $method === "POST") {
             $priced = pricedItems($db, $body);
-            respond(\App\Support\AvailableCoupons::forCart($db, $priced['total']));
+            respond(\App\Support\AvailableCoupons::forCart($db, $priced['total'], $u ? (int) $u['id_nguoi_dung'] : null));
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
             $priced = pricedItems($db, $body);
@@ -164,6 +164,7 @@ final class ApiController
                 text($body, "coupon", 50, false),
                 $priced["total"],
                 true,
+                (int) $a['id_nguoi_dung'],
             );
             $total = $priced["total"] - $off["amount"];
             if (
@@ -574,11 +575,11 @@ final class ApiController
                     }
                     $used = (int) query(
                         $db,
-                        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=? AND trang_thai<>'da_huy'",
+                        "SELECT COALESCE(MAX(u.used),0) FROM (SELECT COUNT(*) used FROM don_hang WHERE id_ma_giam_gia=? AND trang_thai<>'da_huy' GROUP BY id_nguoi_dung) u",
                         [$id],
                     )->fetchColumn();
                     if ($limit && $limit < $used) {
-                        fail("Giới hạn lượt nhỏ hơn số lượt đã dùng.");
+                        fail("Giới hạn mỗi tài khoản nhỏ hơn số lượt một tài khoản đã dùng.");
                     }
                 }
                 $v = [

@@ -178,7 +178,7 @@ function dashboard() {
       })
       .join(
         "",
-      )}</section><section class="admin-section"><h2>Mã giảm giá</h2>${data.coupons.length ? data.coupons.map((c) => `<div class="order-row"><span><strong>${esc(c.code)}</strong><br><small>${c.type === "percent" ? c.value + "%" : money(c.value)} · ${c.used}/${c.limit || "∞"} lượt</small></span><span class="status ${c.active ? "" : "cancel"}">${c.active ? "Đang bật" : "Đã tắt"}</span></div>`).join("") : "<p>Chưa có mã giảm giá.</p>"}</section></div><section class="admin-section"><div class="section-head"><h2>Đơn hàng gần đây</h2><button class="text-btn" data-act="tab" data-key="orders">Xem tất cả</button></div>${orderTable(data.orders.slice(0, 6))}</section>`
+      )}</section><section class="admin-section"><h2>Mã giảm giá</h2>${data.coupons.length ? data.coupons.map((c) => `<div class="order-row"><span><strong>${esc(c.code)}</strong><br><small>${c.type === "percent" ? c.value + "%" : money(c.value)} · ${c.used} lượt tổng · ${c.limit || "∞"} lượt/tài khoản</small></span><span class="status ${c.active ? "" : "cancel"}">${c.active ? "Đang bật" : "Đã tắt"}</span></div>`).join("") : "<p>Chưa có mã giảm giá.</p>"}</section></div><section class="admin-section"><div class="section-head"><h2>Đơn hàng gần đây</h2><button class="text-btn" data-act="tab" data-key="orders">Xem tất cả</button></div>${orderTable(data.orders.slice(0, 6))}</section>`
   );
 }
 
@@ -261,7 +261,7 @@ function coupons() {
   return (
     head(
       "Mã giảm giá",
-      "Điều kiện giảm giá, thời hạn và số lượt sử dụng.",
+      "Điều kiện giảm giá, thời hạn và giới hạn lượt trên mỗi tài khoản.",
       '<button class="btn" data-act="new-coupon">+ Tạo mã giảm giá</button>',
     ) +
     `<section class="admin-section">${table(
@@ -273,7 +273,7 @@ function coupons() {
             ? c.value + "%" + (c.max ? " (tối đa " + money(c.max) + ")" : "")
             : money(c.value),
           money(c.min),
-          c.used + "/" + (c.limit || "∞"),
+          c.used + " lượt tổng · " + (c.limit || "∞") + " lượt/tài khoản",
           c.active ? "Đang bật" : "Đã tắt",
           `<button class="btn small secondary" data-act="edit-coupon" data-id="${c.id}">Sửa</button><button class="text-btn" data-act="coupon-toggle" data-id="${c.id}">${c.active ? "Tắt" : "Bật"}</button>${c.ever_used ? "" : `<button class="text-btn" data-act="delete-coupon" data-id="${c.id}">Xóa</button>`}`,
         ),
@@ -410,7 +410,7 @@ function couponForm(c) {
     value: 10,
     min: 0,
     max: 0,
-    limit: 0,
+    limit: 1,
     start: new Date().toISOString().slice(0, 16),
     end: "2036-01-01T00:00",
     active: 1,
@@ -425,7 +425,7 @@ function couponForm(c) {
         ["fixed", "Số tiền"],
       ],
       c.type,
-    )}${input("value", "Giá trị giảm", c.value, "number", 'min="1" max="9999999999" required')}${input("min", "Giá trị đơn tối thiểu (₫)", c.min, "number", 'min="0" required')}${input("max", "Giảm tối đa (₫, 0 = không giới hạn)", c.max, "number", 'min="0" required')}${input("limit", "Giới hạn lượt (0 = không giới hạn)", c.limit, "number", 'min="0" required')}${input("start", "Bắt đầu", c.start, "datetime-local", "required")}${input("end", "Kết thúc", c.end, "datetime-local", "required")}${select(
+    )}${input("value", "Giá trị giảm", c.value, "number", 'min="1" max="9999999999" required')}${input("min", "Giá trị đơn tối thiểu (₫)", c.min, "number", 'min="0" required')}${input("max", "Giảm tối đa (₫, 0 = không giới hạn)", c.max, "number", 'min="0" required')}${input("limit", "Lượt mỗi tài khoản (0 = không giới hạn)", c.limit, "number", 'min="0" required')}${input("start", "Bắt đầu", c.start, "datetime-local", "required")}${input("end", "Kết thúc", c.end, "datetime-local", "required")}${select(
       "active",
       "Trạng thái",
       [
