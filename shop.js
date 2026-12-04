@@ -268,11 +268,22 @@ function paintTotals() {
   if ($("#discountLine")) $("#discountLine").hidden = !discountAmount;
   if ($("#removeCoupon")) $("#removeCoupon").hidden = !couponCode;
 }
-// [T04] Phụ trách theo phân công: Tuấn Kiệt | Hiển thị giỏ; saveServerCart/restoreCart đồng bộ với gio_hang qua API.
+// [GD3-35] Phụ trách: Kỳ Anh | View giỏ đọc lines(), gọi hành động giỏ hiện có; backend thuộc Võ Dũng.
 function cartPage() {
   discountAmount = 0;
-  let l = lines();
-  app.innerHTML = `<div class="container page"><div class="eyebrow">Your selection</div><h1>Giỏ hàng</h1>${l.length ? `<div class="two-col"><div class="panel">${l.map(({ p, qty }) => `<div class="cart-line"><a href="#product/${p.id}"><img src="${safeImg(p.image)}" alt="${esc(p.name)}"></a><div><h3>${esc(p.name)}</h3><span class="product-meta">${money(p.price)} / sản phẩm</span><div class="qty"><button data-act="minus" data-id="${p.id}" aria-label="Giảm số lượng">−</button><span>${qty}</span><button data-act="add" data-id="${p.id}" aria-label="Tăng số lượng">+</button></div></div><div><strong>${money(p.price * qty)}</strong><br><button class="text-btn" data-act="remove" data-id="${p.id}">Xóa</button></div></div>`).join("")}</div><aside class="panel"><h2>Tóm tắt</h2>${couponPanel()}${totals()}<a class="btn full" href="#checkout">Đặt hàng</a><a class="text-btn" href="#shop">Tiếp tục mua sắm</a></aside></div>` : '<div class="empty">Giỏ hàng của bạn đang trống.<br><br><a class="btn" href="#shop">Khám phá trò chơi</a></div>'}</div>`;
+  const list = lines();
+  showView(`<div class="container page"><div class="eyebrow">Your selection</div><h1>Giỏ hàng</h1>${list.length ? `
+    <div class="two-col"><div class="panel" aria-label="Sản phẩm trong giỏ">${list.map(({ p, qty }) => `
+      <article class="cart-line"><a href="#product/${p.id}"><img src="${safeImg(p.image)}" alt="${esc(p.name)}"></a>
+      <div><h3><a href="#product/${p.id}">${esc(p.name)}</a></h3><span class="product-meta">${money(p.price)} / sản phẩm</span>
+      <div class="qty"><button data-act="minus" data-id="${p.id}" aria-label="Giảm số lượng ${esc(p.name)}">−</button>
+      <span role="status" aria-label="Số lượng ${esc(p.name)}">${qty}</span>
+      <button data-act="add" data-id="${p.id}" aria-label="Tăng số lượng ${esc(p.name)}" ${qty >= 99 ? "disabled" : ""}>+</button></div>
+      <small class="product-meta">Tối đa 99 sản phẩm mỗi dòng.</small></div>
+      <div><strong>${money(p.price * qty)}</strong><br><button class="text-btn" data-act="remove" data-id="${p.id}" aria-label="Xóa ${esc(p.name)} khỏi giỏ">Xóa</button></div></article>`).join("")}</div>
+      <aside class="panel"><h2>Tóm tắt</h2><p class="product-meta" role="status">${list.reduce((n, item) => n + item.qty, 0)} sản phẩm trong giỏ</p>${couponPanel()}${totals()}
+      <a class="btn full" href="#checkout">Đặt hàng</a><a class="text-btn" href="#shop">Tiếp tục mua sắm</a></aside></div>` :
+      '<div class="empty"><p>Giỏ hàng của bạn đang trống.</p><a class="btn" href="#shop">Khám phá trò chơi</a></div>'}</div>`, "Giỏ hàng");
   bindCoupon();
 }
 // [T05] Phụ trách theo phân công: Võ Dũng | Gửi ID/số lượng/mã; API chốt giá thật và lưu don_hang + chi_tiet_don_hang.
@@ -523,10 +534,12 @@ document.addEventListener("click", async (e) => {
   if (!b) return;
   const a = b.dataset.act,
     id = Number(b.dataset.id);
+  const cartAction = ["add", "detail-add", "minus", "remove"].includes(a);
+  if (cartAction) b.disabled = true;
   try {
     if (a === "reload-view") location.reload();
-    if (a === "add") add(id);
-    if (a === "detail-add") add(id, Number($("#detailQty").textContent));
+    if (a === "add") await add(id);
+    if (a === "detail-add") await add(id, Number($("#detailQty").textContent));
     if (a === "detail-plus")
       $("#detailQty").textContent = Math.min(
         99,
@@ -578,6 +591,8 @@ document.addEventListener("click", async (e) => {
     }
   } catch (err) {
     toast(err.message);
+  } finally {
+    if (cartAction && b.isConnected) b.disabled = false;
   }
 });
 $("#cartBtn").onclick = () => go("cart");
