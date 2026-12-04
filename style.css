@@ -15,3 +15,6 @@
 
 /* [GD3-39] Phụ trách: Kỳ Anh | Chi tiết và bộ lọc lịch sử đơn. */
 .order-contact{padding-top:14px}.order-note{white-space:pre-wrap;overflow-wrap:anywhere}.account-order summary{cursor:pointer;color:var(--accent);padding:10px 0}#myOrderSearch{max-width:390px}#myOrderStatus{max-width:220px}@media(max-width:760px){#myOrders .toolbar{flex-wrap:wrap}#myOrderSearch,#myOrderStatus{max-width:none}.account-order>.order-row{gap:12px}}
+
+/* [ANH-HD] Kỳ Anh: cố định ảnh theo khung, tránh ảnh lớn đẩy hàng grid và bị cắt hộp. */
+.product-photo img{position:absolute;inset:0}

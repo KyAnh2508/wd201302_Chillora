@@ -41,7 +41,9 @@ final class DemoCatalog
                     $findProduct->execute([$product['ten_san_pham']]);
                     if ($findProduct->fetchColumn() !== false) continue;
                     $categoryName = $categoryNames[$product['id_danh_muc']] ?? null;
-                    if ($categoryName === null || !is_file(__DIR__ . '/../../' . $product['anh_dai_dien'])) {
+                    $image = $product['anh_dai_dien'];
+                    $remoteImage = filter_var($image, FILTER_VALIDATE_URL) && parse_url($image, PHP_URL_SCHEME) === 'https';
+                    if ($categoryName === null || (!$remoteImage && !is_file(__DIR__ . '/../../' . $image))) {
                         throw new RuntimeException('Sản phẩm mẫu thiếu danh mục hoặc ảnh: ' . $product['ten_san_pham']);
                     }
                     if (!isset($categoryIds[$categoryName])) {

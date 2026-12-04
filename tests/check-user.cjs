@@ -9,7 +9,10 @@ if (!base) throw Error('Cần CHILLORA_TEST_URL trỏ tới bản kiểm thử.'
 const writes = process.env.CHILLORA_WRITE_TESTS === '1';
 const screenshots = process.env.CHILLORA_SCREENSHOTS;
 const apiPath = request => (new URL(request.url()).searchParams.get('path') || '').split('?')[0];
-async function fit(page) { assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Trang bị tràn ngang'); }
+async function fit(page) {
+ assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, 'Trang bị tràn ngang');
+ assert.ok(await page.locator('.product-photo img').evaluateAll(imgs => imgs.every(img => img.clientHeight <= img.parentElement.clientHeight && img.clientWidth <= img.parentElement.clientWidth)), 'Ảnh hộp game tràn khung');
+}
 async function shot(page, name) {
   if (!screenshots) return;
   fs.mkdirSync(screenshots, {recursive:true});
