@@ -124,6 +124,10 @@ final class ApiController
                 respond(["ok" => true]);
             }
         }
+        if ($path === "/api/coupons/available" && $method === "POST") {
+            $priced = pricedItems($db, $body);
+            respond(\App\Support\AvailableCoupons::forCart($db, $priced['total']));
+        }
         if ($path === "/api/coupons/check" && $method === "POST") {
             $priced = pricedItems($db, $body);
             $off = discount($db, text($body, "code", 50), $priced["total"]);

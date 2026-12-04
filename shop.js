@@ -37,7 +37,9 @@ let products = [],
   cartSyncTimer,
   routeVersion = 0,
   couponRequest = 0,
-  couponBusy = false;
+  couponBusy = false,
+  couponOptions = [],
+  couponLoading = false;
 const app = $("#app"),
   dialog = $("#dialog");
 // [GD2-32,33,35] Phụ trách: Kỳ Anh | Các view dùng chung trạng thái tải/lỗi và tiêu đề, nhận dữ liệu qua api().
@@ -216,28 +218,47 @@ function total() {
   return lines().reduce((a, x) => a + x.p.price * x.qty, 0);
 }
 function couponPanel() {
-  return `<form id="couponForm" class="coupon-form"><label for="couponInput">Mã giảm giá</label><div class="actions"><input id="couponInput" name="code" value="${esc(couponCode)}" placeholder="CHILL10" maxlength="50"><button class="btn secondary" type="submit">Áp dụng</button></div></form><p class="product-meta" id="couponFeedback" role="status">Đơn từ 300.000₫: thử mã CHILL10. Mỗi đơn dùng tối đa một mã.</p><button class="text-btn" type="button" data-act="remove-coupon" ${couponCode ? "" : "hidden"} id="removeCoupon">Bỏ mã</button>`;
+  return `<section class="coupon-picker" aria-labelledby="couponHeading"><h3 id="couponHeading">Mã giảm giá</h3><p class="product-meta">Chọn một mã phù hợp với đơn hàng.</p><div id="couponChoices" class="coupon-choices" aria-live="polite"><p class="product-meta">Đang tải mã giảm giá…</p></div><p class="coupon-feedback" id="couponFeedback" role="status">Mỗi đơn dùng tối đa một mã.</p><button class="text-btn" type="button" data-act="remove-coupon" ${couponCode ? "" : "hidden"} id="removeCoupon">Bỏ mã</button></section>`;
+}
+// [CHON-MA] Kỳ Anh | API trả điều kiện theo giá thật; View hiển thị mã và gửi mã người dùng chọn để kiểm tra lại.
+function paintCouponChoices() {
+  const target = $("#couponChoices");
+  if (!target || couponLoading) return;
+  const date = value => new Intl.DateTimeFormat("vi-VN", {dateStyle: "short", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh"}).format(new Date(value));
+  target.innerHTML = couponOptions.length ? couponOptions.map(c => {
+    const selected = couponCode === c.code;
+    const offer = c.type === "percent" ? `Giảm ${c.value}%` : `Giảm ${money(c.value)}`;
+    return `<article class="coupon-option ${selected ? "is-selected" : ""} ${c.eligible ? "" : "is-unavailable"}"><div><strong class="coupon-code">${esc(c.code)}</strong><p class="coupon-offer">${esc(offer)}${c.type === "percent" && c.max !== null ? ` · tối đa ${money(c.max)}` : ""}</p><p class="coupon-condition">Đơn tối thiểu ${money(c.min)}<br>Từ ${esc(date(c.start))} đến ${esc(date(c.end))}<br>${c.limit !== null ? `Đã dùng ${c.used}/${c.limit} lượt · Còn ${c.remaining} lượt` : `Đã dùng ${c.used} lượt · Không giới hạn`}</p><p class="coupon-status">${c.eligible ? `Đơn này được giảm ${money(c.discount)}` : esc(c.reason)}</p></div><button class="btn secondary small" type="button" data-act="choose-coupon" data-code="${esc(c.code)}" aria-pressed="${selected}" aria-label="${selected ? "Đã chọn" : "Chọn mã"} ${esc(c.code)}" ${!c.eligible || selected || couponBusy ? "disabled" : ""}>${selected ? "Đã chọn" : c.eligible ? "Chọn mã" : "Chưa đủ điều kiện"}</button></article>`;
+  }).join("") : '<p class="product-meta">Hiện chưa có mã giảm giá.</p>';
 }
 function totals() {
   return `<div class="total"><span>Tiền hàng</span><strong>${money(total())}</strong></div><div class="order-row" id="discountLine" ${discountAmount ? "" : "hidden"}><span>Giảm giá</span><strong id="discountValue">−${money(discountAmount)}</strong></div><div class="total"><span>Tổng cộng</span><strong id="grandTotal">${money(total() - discountAmount)}</strong></div>`;
 }
 function bindCoupon() {
-  const form = $("#couponForm");
-  if (!form) return;
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    couponCode = new FormData(form).get("code").trim().toUpperCase();
-    await updateCoupon();
-  };
+  if (!$("#couponChoices")) return;
+  const version = routeVersion, target = $("#couponChoices");
+  couponOptions = [];
+  couponLoading = true;
+  target.innerHTML = '<p class="product-meta">Đang tải mã giảm giá…</p>';
+  api("/coupons/available", "POST", {items: lines().map(({id, qty}) => ({id, qty}))}).then(result => {
+    if (version !== routeVersion || !target.isConnected) return;
+    couponOptions = result.coupons;
+    couponLoading = false;
+    paintCouponChoices();
+  }).catch(error => {
+    if (version !== routeVersion || !target.isConnected) return;
+    couponLoading = false;
+    target.innerHTML = `<p class="error" role="alert">${esc(error.message)}</p><button class="text-btn" type="button" data-act="retry-coupons">Tải lại mã giảm giá</button>`;
+  });
   if (couponCode) updateCoupon();
 }
 // [GD3-36] Phụ trách: Kỳ Anh | View chỉ nhận tổng/giảm từ API; bỏ phản hồi mã cũ khi người dùng đổi/bỏ mã.
 async function updateCoupon() {
   discountAmount = 0;
   const version = routeVersion, code = couponCode, request = ++couponRequest;
-  const apply = $("#couponForm button");
   couponBusy = true;
-  if (apply) apply.disabled = true;
+  paintTotals();
+  paintCouponChoices();
   try {
     if (!code) { localStorage.setItem("chillora_coupon", JSON.stringify("")); paintTotals(); return true; }
     if ($("#couponFeedback")) $("#couponFeedback").textContent = "Đang kiểm tra mã…";
@@ -256,8 +277,10 @@ async function updateCoupon() {
     paintTotals();
     return false;
   } finally {
-    if (request === couponRequest) couponBusy = false;
-    if (apply?.isConnected) apply.disabled = false;
+    if (request === couponRequest) {
+      couponBusy = false;
+      if (version === routeVersion) paintCouponChoices();
+    }
   }
 }
 function paintTotals() {
@@ -281,7 +304,7 @@ function cartPage() {
       <button data-act="add" data-id="${p.id}" aria-label="Tăng số lượng ${esc(p.name)}" ${qty >= 99 ? "disabled" : ""}>+</button></div>
       <small class="product-meta">Tối đa 99 sản phẩm mỗi dòng.</small></div>
       <div><strong>${money(p.price * qty)}</strong><br><button class="text-btn" data-act="remove" data-id="${p.id}" aria-label="Xóa ${esc(p.name)} khỏi giỏ">Xóa</button></div></article>`).join("")}</div>
-      <aside class="panel"><h2>Tóm tắt</h2><p class="product-meta" role="status">${list.reduce((n, item) => n + item.qty, 0)} sản phẩm trong giỏ</p>${couponPanel()}${totals()}
+      <aside class="panel"><h2>Đơn hàng</h2><p class="product-meta" role="status">${list.reduce((n, item) => n + item.qty, 0)} sản phẩm trong giỏ</p>${couponPanel()}${totals()}
       <a class="btn full" href="#checkout">Đặt hàng</a><a class="text-btn" href="#shop">Tiếp tục mua sắm</a></aside></div>` :
       '<div class="empty"><p>Giỏ hàng của bạn đang trống.</p><a class="btn" href="#shop">Khám phá trò chơi</a></div>'}</div>`, "Giỏ hàng");
   bindCoupon();
@@ -589,14 +612,21 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "close") closeDialog();
     if (a === "auth-switch") auth(Boolean(id));
+    if (a === "retry-coupons") bindCoupon();
+    if (a === "choose-coupon" && !couponBusy) {
+      couponCode = b.dataset.code;
+      await updateCoupon();
+    }
     if (a === "remove-coupon") {
+      couponRequest++;
+      couponBusy = false;
       couponCode = "";
       discountAmount = 0;
       localStorage.setItem("chillora_coupon", JSON.stringify(""));
-      if ($("#couponInput")) $("#couponInput").value = "";
       if ($("#couponFeedback"))
         $("#couponFeedback").textContent = "Đã bỏ mã giảm giá.";
       paintTotals();
+      paintCouponChoices();
     }
     if (a === "review") await reviewForm(Number(b.dataset.order), id);
     if (a === "logout") {

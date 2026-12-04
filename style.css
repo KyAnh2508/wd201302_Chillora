@@ -18,3 +18,7 @@
 
 /* [ANH-HD] Kỳ Anh: cố định ảnh theo khung, tránh ảnh lớn đẩy hàng grid và bị cắt hộp. */
 .product-photo img{position:absolute;inset:0}
+
+/* [CHON-MA] Kỳ Anh: thẻ mã giảm giá có điều kiện và trạng thái chọn dùng chung giỏ/đặt hàng. */
+.coupon-picker{margin:24px 0}.coupon-picker h3{font-size:18px;margin-bottom:6px}.coupon-choices{display:grid;gap:12px;max-height:420px;overflow-y:auto;padding:2px}.coupon-option{padding:16px;border:1px dashed #b9b9b9;border-radius:6px;display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;background:var(--surface)}.coupon-option>div{min-width:0;flex:1 1 190px}.coupon-code{font-size:16px;letter-spacing:.06em;overflow-wrap:anywhere}.coupon-offer{font-size:15px;font-weight:600;color:var(--ink);margin:5px 0 8px}.coupon-condition,.coupon-status,.coupon-feedback{font-size:14px;line-height:1.6;margin:0;overflow-wrap:anywhere}.coupon-condition{color:var(--muted)}.coupon-status{margin-top:8px;color:#30623b}.coupon-feedback{margin-top:12px}.coupon-option.is-selected{border:1px solid var(--accent);background:var(--sand)}.coupon-option.is-selected .btn{border-color:var(--accent);color:var(--accent);opacity:1}.coupon-option.is-unavailable{background:#f7f7f7}.coupon-option.is-unavailable .coupon-status{color:#7b493b}.coupon-option .btn:disabled{cursor:default}.coupon-option .btn{white-space:normal;max-width:100%}
+#discountLine[hidden]{display:none}

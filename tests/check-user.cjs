@@ -54,7 +54,7 @@ async function shot(page, name) {
    await page.locator('#cartBtn').click();await page.locator('.cart-line').waitFor();
    await page.locator('.cart-line [data-act="add"]').click();await page.waitForFunction(()=>document.querySelector('.cart-line .qty span')?.textContent==='2');
    await page.locator('.cart-line [data-act="minus"]').click();await page.waitForFunction(()=>document.querySelector('.cart-line .qty span')?.textContent==='1');
-   await page.locator('#couponInput').fill('CHILL10');await page.locator('#couponForm button').click();
+   await page.locator('[data-act="choose-coupon"][data-code="CHILL10"]:not(:disabled)').click();
    await page.waitForFunction(()=>document.querySelector('#couponFeedback')?.textContent.includes('Đã áp dụng'));
    await page.getByRole('link',{name:'Đặt hàng',exact:true}).click();await page.locator('#authForm').waitFor();
    await page.locator('[data-act="auth-switch"]').click();await page.locator('#f-name').fill('QA User');await page.locator('#f-email').fill(email);await page.locator('#f-password').fill('ChilloraQa2026');
