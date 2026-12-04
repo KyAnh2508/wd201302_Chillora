@@ -61,6 +61,7 @@ final class ApiController
             if ($a["trang_thai"] !== "hoat_dong") {
                 fail("Tài khoản đã bị khóa.", 403);
             }
+            unset($_SESSION["cart"]);
             session_regenerate_id(true);
             $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
@@ -69,59 +70,19 @@ final class ApiController
 
         // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
-            unset($_SESSION["user_id"]);
+            unset($_SESSION["user_id"], $_SESSION["cart"]);
             session_regenerate_id(true);
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
             respond(["ok" => true]);
         }
 
-        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
+        // [T04] Đọc/ghi giỏ theo tài khoản hoặc PHP session khách.
         if ($path === "/api/cart") {
-            $a = authenticated($u);
-            $uid = (int) $a["id_nguoi_dung"];
             if ($method === "GET") {
-                respond([
-                    "items" => array_map(
-                        fn($r) => [
-                            "id" => (int) $r["id_san_pham"],
-                            "qty" => (int) $r["so_luong"],
-                        ],
-                        all(
-                            $db,
-                            "SELECT g.* FROM gio_hang g JOIN san_pham p USING(id_san_pham) WHERE g.id_nguoi_dung=? AND p.trang_thai='hien'",
-                            [$uid],
-                        ),
-                    ),
-                ]);
+                respond((new CartController($db))->items($u));
             }
             if ($method === "PUT") {
-                $items = $body["items"] ?? null;
-                if (
-                    !is_array($items) ||
-                    !array_is_list($items) ||
-                    count($items) > 100
-                ) {
-                    fail("Giỏ hàng không hợp lệ.");
-                }
-                $db->beginTransaction();
-                query(
-                    $db,
-                    "SELECT id_nguoi_dung FROM nguoi_dung WHERE id_nguoi_dung=? FOR UPDATE",
-                    [$uid],
-                );
-                $rows = $items ? pricedItems($db, $body)["rows"] : [];
-                query($db, "DELETE FROM gio_hang WHERE id_nguoi_dung=?", [
-                    $uid,
-                ]);
-                foreach ($rows as $r) {
-                    query($db, "INSERT INTO gio_hang VALUES(?,?,?)", [
-                        $uid,
-                        $r["id"],
-                        $r["qty"],
-                    ]);
-                }
-                $db->commit();
-                respond(["ok" => true]);
+                respond((new CartController($db))->replace($u, $body));
             }
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
