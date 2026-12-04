@@ -28,7 +28,11 @@ Tài khoản quản trị mẫu: `admin@chillora.local` / `Chillora@2026`. `setu
 | Giao diện User, cắt ghép layout cho MVC | `ShopController.php`, `app/Views/shop/`, `shop.js` | Header/footer/dialog dùng chung; nội dung các trang trong `#app` |
 | Giao diện Admin, cắt ghép layout cho MVC | `AdminController.php`, `app/Views/admin/`, `admin.js` | Sidebar/topbar/dialog dùng chung; nội dung tab trong `#content` |
 
-Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cung cấp. Các mục GĐ2 trong bảng phân công là phần việc tiếp tục bàn giao, không tự đánh dấu tất cả đã hoàn thành. Đặc biệt: hiện form Product nhận **đường dẫn ảnh**, chưa có chức năng upload/xóa file ảnh; User/Cart/Order chưa tách riêng Model/Controller đầy đủ.
+Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cung cấp. Các mục GĐ2 trong bảng phân công là phần việc tiếp tục bàn giao, không tự đánh dấu tất cả đã hoàn thành. Đặc biệt: hiện form Product nhận **đường dẫn ảnh**, chưa có chức năng upload/xóa file ảnh; Cart/Order vẫn chưa tách riêng Model/Controller đầy đủ.
+
+### Các Model/Controller User, mã giảm giá và đánh giá
+
+`UserModel`/`UserController`, `CouponModel`/`CouponController` và `ReviewModel`/`ReviewController` tách phần truy vấn và nghiệp vụ khỏi `ApiController`. API giữ nguyên URL và JSON hiện tại. User hỗ trợ đăng ký, đăng nhập, đăng xuất, xem danh sách khách và khóa/mở tài khoản; API chỉ công khai thông tin user đã lọc, không trả hash mật khẩu. Coupon kiểm tra điều kiện khi áp dụng/chốt đơn và quản lý CRUD bằng quyền Admin. Review chỉ cho chủ đơn đã hoàn tất đánh giá sản phẩm có trong đơn; danh sách công khai chỉ hiện đánh giá của đơn hoàn tất.
 
 ## 3. Bản đồ file
 
@@ -42,9 +46,15 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `app/Core/BaseController.php` | Ghép page vào layout PHP, escape HTML | ShopController, AdminController |
 | `app/Models/ProductModel.php` | SQL sản phẩm: danh sách, chi tiết, tìm kiếm, lọc | san_pham + danh_muc → ProductController |
 | `app/Models/CategoryModel.php` | SQL danh mục và ánh xạ ảnh minh họa | danh_muc → ProductController/API |
+| `app/Models/UserModel.php` | Đọc tài khoản, tạo user, liệt kê và khóa/mở khách | nguoi_dung → UserController |
+| `app/Models/CouponModel.php` | Đọc/ghi mã, kiểm tra điều kiện và tính giảm giá | ma_giam_gia + đơn hàng → CouponController |
+| `app/Models/ReviewModel.php` | Đọc đánh giá, xác minh đơn và ghi/sửa đánh giá | danh_gia + đơn/chi tiết → ReviewController |
 | `app/Controllers/ProductController.php` | Nhận bộ lọc/ID, gọi Model | ApiController → JSON sản phẩm |
-| `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | Models, api_helpers, PDO |
-| `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá, mã giảm, trình bày đơn | ApiController và MySQL |
+| `app/Controllers/UserController.php` | Đăng ký/đăng nhập/đăng xuất, quản lý trạng thái khách | API xác thực/Admin → UserModel |
+| `app/Controllers/CouponController.php` | Kiểm tra đầu vào mã, áp dụng và CRUD | API coupon/Admin → CouponModel |
+| `app/Controllers/ReviewController.php` | Đọc công khai và ghi đánh giá có xác minh quyền mua | API review → ReviewModel |
+| `app/Controllers/ApiController.php` | Định tuyến URL/method, áp dụng cổng quyền Admin | API → Controllers và nghiệp vụ còn lại |
+| `app/Support/api_helpers.php` | Kiểm tra đầu vào/quyền chung, giá và trình bày đơn | ApiController và Models |
 | `app/Views/shop/layouts/main.php` | Khung trang User | head → header → page → footer → dialogs |
 | `app/Views/shop/pages/app.php` | Vùng chứa `<main id="app">` | shop.js đưa nội dung trang vào đây |
 | `app/Views/admin/layouts/main.php` | Khung trang Admin | page + dialogs + JS dùng chung |
@@ -55,7 +65,7 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `style.css`, `assets/` | Kiểu dáng, ảnh sản phẩm, logo | Các layout và JS view |
 | `tai-lieu-so-do/` | ERD/use case trước đó | Tài liệu thiết kế, không phải mã thực thi |
 
-Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. SQL của phần Product công khai đã tách vào Model; các nghiệp vụ còn lại vẫn tập trung trong ApiController và helper để giữ hành vi đang chạy.
+Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. SQL và nghiệp vụ Product, User, mã giảm giá, đánh giá đã tách theo Model/Controller; Cart/Order và các luồng Admin còn lại vẫn được định tuyến trong ApiController để giữ hành vi đang chạy.
 
 ## 4. Ví dụ cụ thể: đưa Product từ DB lên view sản phẩm
 
@@ -210,17 +220,17 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | API (đối số của api()) | Nơi dùng | Nghiệp vụ |
 |---|---|---|
 | GET `/catalog`, `/products`, `/products/{id}` | loadCatalog, shop, detail | Đọc sản phẩm/danh mục |
-| GET `/me`; POST `/register`, `/login`, `/logout` | shop/admin đăng nhập | Phiên PHP, vai trò |
+| GET `/me`; POST `/register`, `/login`, `/logout` | shop/admin đăng nhập | UserController/UserModel: phiên PHP, vai trò |
 | GET/PUT `/cart` | restoreCart, saveServerCart | Giỏ theo tài khoản |
-| POST `/coupons/check`; POST `/orders` | giỏ, checkout | Tính mã, chốt đơn từ giá MySQL |
+| POST `/coupons/check`; POST `/orders` | giỏ, checkout | CouponController/Model tính mã; chốt đơn từ giá MySQL |
 | GET `/my-orders`; POST `/track` | account, track | Chỉ đơn của tài khoản |
-| GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đánh giá sau mua |
+| GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | ReviewController/Model: đọc và ghi đánh giá sau mua |
 | GET `/admin/data` | admin refresh | Dữ liệu các tab Admin |
 | POST/PUT `/admin/products`; DELETE `/admin/products/{id}` | form/bảng Product | Thêm/sửa/ẩn, hiện chưa upload file |
 | POST/PUT `/admin/categories`; DELETE `/admin/categories/{id}` | form/bảng Category | Thêm/sửa/xóa danh mục trống |
 | GET/PUT `/admin/orders/{id}` | chi tiết/cập nhật đơn | Chuyển trạng thái hợp lệ |
-| PUT `/admin/customers/{id}` | khách hàng | Khóa/mở tài khoản khách |
-| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | Quản lý điều kiện và lượt dùng |
+| GET `/admin/data`; PUT `/admin/customers/{id}` | khách hàng | UserController/Model: xem, khóa/mở tài khoản khách |
+| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | CouponController/Model: quản lý điều kiện và lượt dùng |
 
 `api-client.js` giữ CSRF từ phản hồi JSON, gửi header cho POST/PUT/DELETE. Khi sửa API phải giữ `credentials: 'same-origin'` và contract JSON. Không đưa `mat_khau_hash` ra API. Tiền gửi từ frontend chỉ để phát hiện giá đổi; máy chủ tự tính lại giá và giảm giá.
 
@@ -229,7 +239,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 `PHAN-CONG.md` là bảng 19 nhiệm vụ của bản ba người. Thứ tự code nên là Core → Model → Controller/API → View, vì View cần contract dữ liệu ổn định.
 
 - Võ Dũng: giữ nền tảng Product/Category/Order; hoàn thiện thêm/sửa/ẩn Product và xử lý vòng đời file ảnh.
-- Tuấn Kiệt: nhận User/Cart, đăng ký/đăng nhập/phân quyền/đăng xuất và sửa/xóa Category. Hiện các nghiệp vụ đã có route hoạt động để đọc/kiểm tra; tiếp tục tách UserModel/CartModel và controller riêng khi làm nhiệm vụ BaseModel/BaseController.
+- Tuấn Kiệt: UserModel/UserController, đăng ký/đăng nhập/phân quyền/đăng xuất, xem/khóa/mở khách; CouponModel/CouponController; ReviewModel/ReviewController. CartModel/CartController và tách Category vẫn là các phần việc riêng.
 - Kỳ Anh: Product có điều kiện, các view User/Admin, khung layout và tài liệu kết nối.
 
 Bản dự phòng hai người giữ cùng chức năng hiện tại, đổi trách nhiệm theo ảnh hai người: User/Cart và Category chuyển về Võ Dũng; đăng ký/đăng nhập/đăng xuất chuyển về Kỳ Anh. Không coi ZIP backup là bản đã hoàn thành mọi hạng mục GĐ2.
@@ -243,11 +253,12 @@ Sau khi lấy code từ repo, thành viên tạo branch của mình, ví dụ `f
 ```sh
 /Applications/XAMPP/xamppfiles/bin/php tests/check-mvc.php
 /Applications/XAMPP/xamppfiles/bin/php tests/check-fixture.php
+/Applications/XAMPP/xamppfiles/bin/php tests/check-feature-models.php
 node --check shop.js
 node --check admin.js
 node --check api-client.js
 ```
 
-`check-mvc.php` đọc website đang chạy để kiểm tra layout, API sản phẩm, bộ lọc và đường dẫn cũ. `check-fixture.php` tự tạo DB demo kiểm thử tên riêng, thử nhập đúng/sai và từ chối ghi đè; chỉ dọn các DB do chính lần test đó tạo. Web không cần Node/npm để chạy; `node --check` chỉ là kiểm tra cú pháp khi phát triển.
+`check-mvc.php` đọc website đang chạy để kiểm tra layout, API sản phẩm, bộ lọc và đường dẫn cũ. `check-fixture.php` tự tạo DB demo kiểm thử tên riêng, thử nhập đúng/sai và từ chối ghi đè; `check-feature-models.php` kiểm tra User/Coupon/Review trên DB tạm và chỉ dọn DB do chính lần test tạo. Web không cần Node/npm để chạy; `node --check` chỉ là kiểm tra cú pháp khi phát triển.
 
 Thử tay thêm: tìm CATAN → chi tiết → thêm giỏ → đăng nhập → áp CHILL10 → đặt đơn → Admin xác nhận rồi hoàn tất → khách đánh giá → quay lại chi tiết xem đánh giá. Không có tích hợp kho, đơn vị vận chuyển hay thanh toán trực tuyến.

@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 namespace App\Controllers;
-use DateTimeImmutable;
 // [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Giữ các nghiệp vụ đang chạy; public Product đã tách Model/Controller.
 // Các nghiệp vụ khác vẫn dùng helper PDO trong Support/api_helpers.php; không coi là đã tách Model toàn bộ.
 final class ApiController
@@ -30,49 +29,15 @@ final class ApiController
             respond(["user" => publicUser($u)]);
         }
 
-        // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng ký/đăng nhập; liên kết nguoi_dung và phiên PHP.
-        if (
-            in_array($path, ["/api/register", "/api/login"], true) &&
-            $method === "POST"
-        ) {
-            $email = strtolower(text($body, "email", 254));
-            $pw = text($body, "password", 128);
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                fail("Email không hợp lệ.");
-            }
-            if ($path === "/api/register") {
-                if (strlen($pw) < 8) {
-                    fail("Mật khẩu cần ít nhất 8 ký tự.");
-                }
-                query(
-                    $db,
-                    "INSERT INTO nguoi_dung(ho_ten,email,mat_khau_hash) VALUES(?,?,?)",
-                    [
-                        text($body, "name", 100),
-                        $email,
-                        password_hash($pw, PASSWORD_DEFAULT),
-                    ],
-                );
-            }
-            $a = one($db, "SELECT * FROM nguoi_dung WHERE email=?", [$email]);
-            if (!$a || !password_verify($pw, $a["mat_khau_hash"])) {
-                fail("Email hoặc mật khẩu không đúng.", 401);
-            }
-            if ($a["trang_thai"] !== "hoat_dong") {
-                fail("Tài khoản đã bị khóa.", 403);
-            }
-            session_regenerate_id(true);
-            $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["user" => publicUser($a)]);
+        // [T13,T18,T19] UserController xử lý xác thực và phiên; api.php kiểm tra trạng thái/role ở mỗi request.
+        if ($path === "/api/register" && $method === "POST") {
+            respond((new UserController($db))->register($body));
         }
-
-        // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
+        if ($path === "/api/login" && $method === "POST") {
+            respond((new UserController($db))->login($body));
+        }
         if ($path === "/api/logout" && $method === "POST") {
-            unset($_SESSION["user_id"]);
-            session_regenerate_id(true);
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["ok" => true]);
+            respond((new UserController($db))->logout());
         }
 
         // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
@@ -126,13 +91,12 @@ final class ApiController
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
             $priced = pricedItems($db, $body);
-            $off = discount($db, text($body, "code", 50), $priced["total"]);
-            respond([
-                "code" => $off["code"],
-                "discount" => $off["amount"],
-                "subtotal" => $priced["total"],
-                "total" => $priced["total"] - $off["amount"],
-            ]);
+            respond(
+                (new CouponController($db))->check(
+                    text($body, "code", 50),
+                    $priced["total"],
+                ),
+            );
         }
 
         // [T05] Phụ trách theo phân công: Võ Dũng | Chốt đơn và chi tiết trong một transaction.
@@ -233,24 +197,7 @@ final class ApiController
             preg_match('#^/api/reviews/(\d+)$#', $path, $m) &&
             $method === "GET"
         ) {
-            $list = all(
-                $db,
-                "SELECT dg.so_sao score,dg.noi_dung content,dg.ngay_danh_gia created,u.ho_ten name FROM danh_gia dg JOIN don_hang d USING(id_don_hang) JOIN nguoi_dung u USING(id_nguoi_dung) WHERE dg.id_san_pham=? AND d.trang_thai='hoan_tat' ORDER BY dg.ngay_danh_gia DESC",
-                [(int) $m[1]],
-            );
-            foreach ($list as &$r) {
-                $r["score"] = (int) $r["score"];
-            }
-            unset($r);
-            respond([
-                "reviews" => $list,
-                "average" => $list
-                    ? round(
-                        array_sum(array_column($list, "score")) / count($list),
-                        1,
-                    )
-                    : null,
-            ]);
+            respond((new ReviewController($db))->show((int) $m[1]));
         }
 
         // [BO-SUNG] Phụ trách theo phân công: Kỳ Anh | Đánh giá theo đúng chủ đơn và sản phẩm đã hoàn tất.
@@ -258,59 +205,7 @@ final class ApiController
             $path === "/api/reviews" &&
             in_array($method, ["POST", "PUT"], true)
         ) {
-            $a = authenticated($u);
-            $oid = num($body, "order_id", 1);
-            $pid = num($body, "product_id", 1);
-            $score = num($body, "score", 1, 5);
-            $content = text($body, "content", 3000, false);
-            $db->beginTransaction();
-            $o = one(
-                $db,
-                "SELECT * FROM don_hang WHERE id_don_hang=? FOR UPDATE",
-                [$oid],
-            );
-            if (
-                !$o ||
-                (int) $o["id_nguoi_dung"] !== (int) $a["id_nguoi_dung"] ||
-                $o["trang_thai"] !== "hoan_tat"
-            ) {
-                fail("Chỉ chủ đơn đã hoàn tất được đánh giá sản phẩm.", 403);
-            }
-            if (
-                !one(
-                    $db,
-                    "SELECT 1 FROM chi_tiet_don_hang WHERE id_don_hang=? AND id_san_pham=?",
-                    [$oid, $pid],
-                )
-            ) {
-                fail("Sản phẩm không nằm trong đơn đã mua.", 403);
-            }
-            $exists = one(
-                $db,
-                "SELECT 1 FROM danh_gia WHERE id_don_hang=? AND id_san_pham=?",
-                [$oid, $pid],
-            );
-            if ($method === "POST" && $exists) {
-                fail("Bạn đã đánh giá món này. Hãy chọn sửa đánh giá.", 409);
-            }
-            if ($method === "PUT" && !$exists) {
-                fail("Chưa có đánh giá để sửa.", 404);
-            }
-            if ($exists) {
-                query(
-                    $db,
-                    "UPDATE danh_gia SET so_sao=?,noi_dung=? WHERE id_don_hang=? AND id_san_pham=?",
-                    [$score, $content, $oid, $pid],
-                );
-            } else {
-                query(
-                    $db,
-                    "INSERT INTO danh_gia(id_don_hang,id_san_pham,so_sao,noi_dung) VALUES(?,?,?,?)",
-                    [$oid, $pid, $score, $content],
-                );
-            }
-            $db->commit();
-            respond(["ok" => true]);
+            respond((new ReviewController($db))->save($u, $body, $method));
         }
         if (str_starts_with($path, "/api/admin/")) {
             $a = administrator($u);
@@ -319,20 +214,8 @@ final class ApiController
                     "products" => productRows($db, true),
                     "categories" => categories($db),
                     "orders" => listOrders($db),
-                    "customers" => array_map(
-                        fn($r) => [
-                            "id" => (int) $r["id_nguoi_dung"],
-                            "name" => $r["ho_ten"],
-                            "email" => $r["email"],
-                            "active" =>
-                                $r["trang_thai"] === "hoat_dong" ? 1 : 0,
-                        ],
-                        all(
-                            $db,
-                            "SELECT * FROM nguoi_dung WHERE vai_tro='khach_hang' ORDER BY id_nguoi_dung DESC",
-                        ),
-                    ),
-                    "coupons" => couponRows($db),
+                    "customers" => (new UserController($db))->customers(),
+                    "coupons" => (new CouponController($db))->list(),
                 ]);
             }
 
@@ -444,15 +327,12 @@ final class ApiController
                 preg_match('#^/api/admin/customers/(\d+)$#', $path, $m) &&
                 $method === "PUT"
             ) {
-                query(
-                    $db,
-                    "UPDATE nguoi_dung SET trang_thai=? WHERE id_nguoi_dung=? AND vai_tro='khach_hang'",
-                    [
-                        num($body, "active", 0, 1) ? "hoat_dong" : "khoa",
+                respond(
+                    (new UserController($db))->setCustomerActive(
                         (int) $m[1],
-                    ],
+                        $body,
+                    ),
                 );
-                respond(["ok" => true]);
             }
             if (preg_match('#^/api/admin/orders/(\d+)$#', $path, $m)) {
                 $id = (int) $m[1];
@@ -513,105 +393,13 @@ final class ApiController
                 $path === "/api/admin/coupons" &&
                 in_array($method, ["POST", "PUT"], true)
             ) {
-                $id = $method === "PUT" ? num($body, "id", 1) : null;
-                $code = mb_strtoupper(text($body, "code", 50));
-                if (!preg_match('/^[A-Z0-9_-]+$/', $code)) {
-                    fail("Mã chỉ gồm chữ, số, gạch ngang hoặc gạch dưới.");
-                }
-                $type = text($body, "type", 20);
-                if (!in_array($type, ["percent", "fixed"], true)) {
-                    fail("Loại mã không hợp lệ.");
-                }
-                $value = num($body, "value", 1, 9999999999);
-                if ($type === "percent" && $value > 100) {
-                    fail("Phần trăm không vượt quá 100.");
-                }
-                $min = num($body, "min", 0, 9999999999);
-                $max = num($body, "max", 0, 9999999999);
-                $limit = num($body, "limit", 0, 100000000);
-                $active = num($body, "active", 0, 1);
-                $start = str_replace("T", " ", text($body, "start", 19));
-                $end = str_replace("T", " ", text($body, "end", 19));
-                if (strlen($start) === 16) {
-                    $start .= ":00";
-                }
-                if (strlen($end) === 16) {
-                    $end .= ":00";
-                }
-                foreach ([$start, $end] as $date) {
-                    $dt = DateTimeImmutable::createFromFormat(
-                        "!Y-m-d H:i:s",
-                        $date,
-                    );
-                    if (!$dt || $dt->format("Y-m-d H:i:s") !== $date) {
-                        fail("Ngày giờ của mã không hợp lệ.");
-                    }
-                }
-                if ($start >= $end) {
-                    fail("Thời điểm kết thúc phải sau bắt đầu.");
-                }
-                $db->beginTransaction();
-                if ($id) {
-                    $old = one(
-                        $db,
-                        "SELECT * FROM ma_giam_gia WHERE id_ma_giam_gia=? FOR UPDATE",
-                        [$id],
-                    );
-                    if (!$old) {
-                        fail("Không tìm thấy mã.", 404);
-                    }
-                    $ever = (int) query(
-                        $db,
-                        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=?",
-                        [$id],
-                    )->fetchColumn();
-                    if ($ever && $old["ma_code"] !== $code) {
-                        fail("Mã đã dùng không được đổi tên.");
-                    }
-                    $used = (int) query(
-                        $db,
-                        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=? AND trang_thai<>'da_huy'",
-                        [$id],
-                    )->fetchColumn();
-                    if ($limit && $limit < $used) {
-                        fail("Giới hạn lượt nhỏ hơn số lượt đã dùng.");
-                    }
-                }
-                $v = [
-                    $code,
-                    $type === "percent" ? "phan_tram" : "so_tien",
-                    $value,
-                    $min,
-                    $type === "percent" && $max ? $max : null,
-                    $start,
-                    $end,
-                    $limit ?: null,
-                    $active ? "bat" : "tat",
-                ];
-                if ($id) {
-                    query(
-                        $db,
-                        "UPDATE ma_giam_gia SET ma_code=?,loai_giam=?,gia_tri=?,don_toi_thieu=?,giam_toi_da=?,bat_dau=?,ket_thuc=?,gioi_han_luot=?,trang_thai=? WHERE id_ma_giam_gia=?",
-                        [...$v, $id],
-                    );
-                } else {
-                    query(
-                        $db,
-                        "INSERT INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot,trang_thai) VALUES(?,?,?,?,?,?,?,?,?)",
-                        $v,
-                    );
-                }
-                $db->commit();
-                respond(["ok" => true]);
+                respond((new CouponController($db))->save($body, $method));
             }
             if (
                 preg_match('#^/api/admin/coupons/(\d+)$#', $path, $m) &&
                 $method === "DELETE"
             ) {
-                query($db, "DELETE FROM ma_giam_gia WHERE id_ma_giam_gia=?", [
-                    (int) $m[1],
-                ]);
-                respond(["ok" => true]);
+                respond((new CouponController($db))->delete((int) $m[1]));
             }
         }
         fail("Không tìm thấy chức năng.", 404);

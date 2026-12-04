@@ -55,13 +55,13 @@ Yêu cầu thực hiện: đưa bản hiện có lên GitHub trước, loại s�
 
 ### GĐ 2
 
-- [ ] **Dòng 25 — Viết Model, Controller cho User**
-- [ ] **Dòng 28 — Viết Model, Controller cho mã giảm giá**
-- [ ] **Dòng 29 — Viết Model, Controller cho đánh giá**
-- [ ] **Dòng 38 — Đăng ký**
-- [ ] **Dòng 43 — Đăng nhập, phân quyền**
-- [ ] **Dòng 44 — Đăng xuất**
-- [ ] **Dòng 45 — Xem, khóa/mở tài khoản**
+- [x] **Dòng 25 — Viết Model, Controller cho User**
+- [x] **Dòng 28 — Viết Model, Controller cho mã giảm giá**
+- [x] **Dòng 29 — Viết Model, Controller cho đánh giá**
+- [x] **Dòng 38 — Đăng ký**
+- [x] **Dòng 43 — Đăng nhập, phân quyền**
+- [x] **Dòng 44 — Đăng xuất**
+- [x] **Dòng 45 — Xem, khóa/mở tài khoản**
 
 ### GĐ 3
 
