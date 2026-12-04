@@ -2,8 +2,7 @@
 declare(strict_types=1);
 namespace App\Controllers;
 use DateTimeImmutable;
-// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Giữ các nghiệp vụ đang chạy; public Product đã tách Model/Controller.
-// Các nghiệp vụ khác vẫn dùng helper PDO trong Support/api_helpers.php; không coi là đã tách Model toàn bộ.
+// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Product, Coupon và Review đã tách Model/Controller; các nghiệp vụ khác vẫn dùng helper PDO.
 final class ApiController
 {
     public function dispatch(
@@ -233,84 +232,15 @@ final class ApiController
             preg_match('#^/api/reviews/(\d+)$#', $path, $m) &&
             $method === "GET"
         ) {
-            $list = all(
-                $db,
-                "SELECT dg.so_sao score,dg.noi_dung content,dg.ngay_danh_gia created,u.ho_ten name FROM danh_gia dg JOIN don_hang d USING(id_don_hang) JOIN nguoi_dung u USING(id_nguoi_dung) WHERE dg.id_san_pham=? AND d.trang_thai='hoan_tat' ORDER BY dg.ngay_danh_gia DESC",
-                [(int) $m[1]],
-            );
-            foreach ($list as &$r) {
-                $r["score"] = (int) $r["score"];
-            }
-            unset($r);
-            respond([
-                "reviews" => $list,
-                "average" => $list
-                    ? round(
-                        array_sum(array_column($list, "score")) / count($list),
-                        1,
-                    )
-                    : null,
-            ]);
+            respond((new ReviewController($db))->forProduct((int) $m[1]));
         }
 
-        // [BO-SUNG] Phụ trách theo phân công: Kỳ Anh | Đánh giá theo đúng chủ đơn và sản phẩm đã hoàn tất.
         if (
             $path === "/api/reviews" &&
             in_array($method, ["POST", "PUT"], true)
         ) {
             $a = authenticated($u);
-            $oid = num($body, "order_id", 1);
-            $pid = num($body, "product_id", 1);
-            $score = num($body, "score", 1, 5);
-            $content = text($body, "content", 3000, false);
-            $db->beginTransaction();
-            $o = one(
-                $db,
-                "SELECT * FROM don_hang WHERE id_don_hang=? FOR UPDATE",
-                [$oid],
-            );
-            if (
-                !$o ||
-                (int) $o["id_nguoi_dung"] !== (int) $a["id_nguoi_dung"] ||
-                $o["trang_thai"] !== "hoan_tat"
-            ) {
-                fail("Chỉ chủ đơn đã hoàn tất được đánh giá sản phẩm.", 403);
-            }
-            if (
-                !one(
-                    $db,
-                    "SELECT 1 FROM chi_tiet_don_hang WHERE id_don_hang=? AND id_san_pham=?",
-                    [$oid, $pid],
-                )
-            ) {
-                fail("Sản phẩm không nằm trong đơn đã mua.", 403);
-            }
-            $exists = one(
-                $db,
-                "SELECT 1 FROM danh_gia WHERE id_don_hang=? AND id_san_pham=?",
-                [$oid, $pid],
-            );
-            if ($method === "POST" && $exists) {
-                fail("Bạn đã đánh giá món này. Hãy chọn sửa đánh giá.", 409);
-            }
-            if ($method === "PUT" && !$exists) {
-                fail("Chưa có đánh giá để sửa.", 404);
-            }
-            if ($exists) {
-                query(
-                    $db,
-                    "UPDATE danh_gia SET so_sao=?,noi_dung=? WHERE id_don_hang=? AND id_san_pham=?",
-                    [$score, $content, $oid, $pid],
-                );
-            } else {
-                query(
-                    $db,
-                    "INSERT INTO danh_gia(id_don_hang,id_san_pham,so_sao,noi_dung) VALUES(?,?,?,?)",
-                    [$oid, $pid, $score, $content],
-                );
-            }
-            $db->commit();
-            respond(["ok" => true]);
+            respond((new ReviewController($db))->save($a, $body, $method));
         }
         if (str_starts_with($path, "/api/admin/")) {
             $a = administrator($u);
