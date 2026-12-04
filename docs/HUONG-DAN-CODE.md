@@ -158,7 +158,7 @@ HTML khung Admin có thể được tải khi chưa đăng nhập; dữ liệu q
 |---|---:|---|
 | nguoi_dung | 2 | Một Admin, một khách |
 | danh_muc | 6 | Menu và bộ lọc |
-| san_pham | 5 | Danh sách/chi tiết |
+| san_pham | 50 | Danh sách/chi tiết |
 | gio_hang | 1 | Khôi phục giỏ của khách |
 | ma_giam_gia | 2 | CHILL10, CHILL50 |
 | don_hang | 2 | Một hoàn tất, một chờ xác nhận |

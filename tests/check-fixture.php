@@ -73,7 +73,7 @@ try {
     $pdo->exec("USE `{$names[0]}`");
     $before = counts($pdo);
     verify(
-        count($before) === 8 && array_sum($before) === 22,
+        count($before) === 8 && array_sum($before) === 67 && ($before["san_pham"] ?? 0) === 50,
         "Số bảng/dòng fixture sai",
     );
     $fields = 0;
