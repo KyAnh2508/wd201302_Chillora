@@ -38,13 +38,15 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `admin.php` | Điểm vào trang Admin | bootstrap → AdminController |
 | `app/bootstrap.php` | Tự nạp class `App\...` theo đường dẫn | Core, Models, Controllers |
 | `app/Core/Database.php` | Một kết nối PDO mỗi request | config → BaseModel/API |
-| `app/Core/BaseModel.php` | Hàm query có tham số `?`, đọc một/nhiều dòng | ProductModel, CategoryModel |
+| `app/Core/BaseModel.php` | Hàm query có tham số `?`, đọc một/nhiều dòng | ProductModel, CategoryModel, CouponModel |
 | `app/Core/BaseController.php` | Ghép page vào layout PHP, escape HTML | ShopController, AdminController |
 | `app/Models/ProductModel.php` | SQL sản phẩm: danh sách, chi tiết, tìm kiếm, lọc | san_pham + danh_muc → ProductController |
 | `app/Models/CategoryModel.php` | SQL danh mục và ánh xạ ảnh minh họa | danh_muc → ProductController/API |
+| `app/Models/CouponModel.php` | Đọc/lưu/xóa mã và đếm lượt dùng | ma_giam_gia + don_hang → CouponController |
 | `app/Controllers/ProductController.php` | Nhận bộ lọc/ID, gọi Model | ApiController → JSON sản phẩm |
-| `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | Models, api_helpers, PDO |
-| `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá, mã giảm, trình bày đơn | ApiController và MySQL |
+| `app/Controllers/CouponController.php` | Kiểm tra điều kiện giảm, xác thực dữ liệu Admin, điều phối CRUD | ApiController → CouponModel |
+| `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | ProductController, CouponController, api_helpers |
+| `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá sản phẩm, trình bày đơn | ApiController và MySQL |
 | `app/Views/shop/layouts/main.php` | Khung trang User | head → header → page → footer → dialogs |
 | `app/Views/shop/pages/app.php` | Vùng chứa `<main id="app">` | shop.js đưa nội dung trang vào đây |
 | `app/Views/admin/layouts/main.php` | Khung trang Admin | page + dialogs + JS dùng chung |
@@ -55,7 +57,7 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `style.css`, `assets/` | Kiểu dáng, ảnh sản phẩm, logo | Các layout và JS view |
 | `tai-lieu-so-do/` | ERD/use case trước đó | Tài liệu thiết kế, không phải mã thực thi |
 
-Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. SQL của phần Product công khai đã tách vào Model; các nghiệp vụ còn lại vẫn tập trung trong ApiController và helper để giữ hành vi đang chạy.
+Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. SQL Product và Coupon cùng nghiệp vụ kiểm tra/CRUD Coupon đã tách vào Model/Controller; các nghiệp vụ khác vẫn dùng ApiController và helper để giữ hành vi đang chạy.
 
 ## 4. Ví dụ cụ thể: đưa Product từ DB lên view sản phẩm
 
@@ -212,7 +214,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | GET `/catalog`, `/products`, `/products/{id}` | loadCatalog, shop, detail | Đọc sản phẩm/danh mục |
 | GET `/me`; POST `/register`, `/login`, `/logout` | shop/admin đăng nhập | Phiên PHP, vai trò |
 | GET/PUT `/cart` | restoreCart, saveServerCart | Giỏ theo tài khoản |
-| POST `/coupons/check`; POST `/orders` | giỏ, checkout | Tính mã, chốt đơn từ giá MySQL |
+| POST `/coupons/check`; POST `/orders` | giỏ, checkout | Kiểm tra mã; chốt đơn xác thực lại mã, thời hạn, mức đơn và lượt dùng bằng dữ liệu MySQL |
 | GET `/my-orders`; POST `/track` | account, track | Chỉ đơn của tài khoản |
 | GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đánh giá sau mua |
 | GET `/admin/data` | admin refresh | Dữ liệu các tab Admin |
@@ -220,7 +222,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | POST/PUT `/admin/categories`; DELETE `/admin/categories/{id}` | form/bảng Category | Thêm/sửa/xóa danh mục trống |
 | GET/PUT `/admin/orders/{id}` | chi tiết/cập nhật đơn | Chuyển trạng thái hợp lệ |
 | PUT `/admin/customers/{id}` | khách hàng | Khóa/mở tài khoản khách |
-| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | Quản lý điều kiện và lượt dùng |
+| POST/PUT `/admin/coupons`; DELETE `/admin/coupons/{id}` | mã giảm | CRUD điều kiện; mã đã gắn đơn không được xóa, đổi tên |
 
 `api-client.js` giữ CSRF từ phản hồi JSON, gửi header cho POST/PUT/DELETE. Khi sửa API phải giữ `credentials: 'same-origin'` và contract JSON. Không đưa `mat_khau_hash` ra API. Tiền gửi từ frontend chỉ để phát hiện giá đổi; máy chủ tự tính lại giá và giảm giá.
 
