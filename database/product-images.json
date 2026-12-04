@@ -1,0 +1,455 @@
+{
+  "description": "Nguồn ảnh hộp game cho catalog mẫu Chillora; kích thước thực đo bằng trình duyệt ngày 2026-12-04.",
+  "products": [
+    {
+      "ten_san_pham": "CATAN",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CN3081_1_59df09d8-6ada-4cd8-bf7c-add309bfc9eb.jpg?v=1795099487",
+      "previous_image": "assets/catan.webp",
+      "source_page": "https://www.asmodee.co.uk/products/cn3081-catan-6th-edition-2025",
+      "source_product_title": "CATAN 6th Edition (2025)",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Ticket to Ride",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/TtR.png?v=1762531264",
+      "previous_image": "assets/ticket.webp",
+      "source_page": "https://thirstymeeples.co.uk/products/ticket-to-ride-2025-refresh",
+      "source_product_title": "Ticket to Ride (2025 Refresh)",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Dixit",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/ASMLIBDIX01ENA_1.jpg?v=1795081847",
+      "previous_image": "assets/dixit.webp",
+      "source_page": "https://www.asmodee.co.uk/products/asmlibdix01ena-dixit",
+      "source_product_title": "Dixit",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Codenames",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CGE00125_1.jpg?v=1795095199",
+      "previous_image": "assets/codenames.webp",
+      "source_page": "https://www.asmodee.co.uk/products/cge00125-codenames-2025",
+      "source_product_title": "Codenames (2025)",
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "ten_san_pham": "Pandemic",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/ZMG71100_1_db22efab-b926-4496-af6f-71a19936a4be.jpg?v=1795469996",
+      "previous_image": "assets/pandemic.webp",
+      "source_page": "https://www.asmodee.co.uk/products/zmg71100-pandemic",
+      "source_product_title": "Pandemic",
+      "width": 1260,
+      "height": 1260
+    },
+    {
+      "ten_san_pham": "Carcassonne",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/Carcassonne_4d994e38-3e70-458b-b257-8604e6f538e7.png?v=1785150476",
+      "previous_image": "assets/demo-products/06-carcassonne.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/carcassonne-new-edition",
+      "source_product_title": "Carcassonne",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Terraforming Mars",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/SG6005_1_d9dbb3a2-27ee-4748-b049-d1d4a1a2c54d.jpg?v=1795437380",
+      "previous_image": "assets/demo-products/07-terraforming-mars.svg",
+      "source_page": "https://www.asmodee.co.uk/products/sg6005-terraforming-mars",
+      "source_product_title": "Terraforming Mars",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "7 Wonders",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/unnamed_b27facdc-f46c-4538-b586-2fc789ab7378.png?v=1785062375",
+      "previous_image": "assets/demo-products/08-7-wonders.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/7-wonders-2nd-edition",
+      "source_product_title": "7 Wonders (2nd Edition)",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Azul",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/PBG40020_1_256e3eb3-44f4-4001-a50f-c7faea450693.jpg?v=1795270245",
+      "previous_image": "assets/demo-products/09-azul.svg",
+      "source_page": "https://www.asmodee.co.uk/products/pbg40020-azul",
+      "source_product_title": "Azul",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Wingspan",
+      "url": "https://cdn.shopify.com/s/files/1/0900/3540/products/3d-wingspan.png?v=1569132201",
+      "previous_image": "assets/demo-products/10-wingspan.svg",
+      "source_page": "https://store.stonemaiergames.com/products/wingspan",
+      "source_product_title": "Wingspan",
+      "width": 1279,
+      "height": 1615
+    },
+    {
+      "ten_san_pham": "Scythe",
+      "url": "https://cdn.shopify.com/s/files/1/0900/3540/products/3d-scythe.png?v=1551977466",
+      "previous_image": "assets/demo-products/11-scythe.svg",
+      "source_page": "https://store.stonemaiergames.com/products/scythe",
+      "source_product_title": "Scythe",
+      "width": 1599,
+      "height": 1597
+    },
+    {
+      "ten_san_pham": "The Castles of Burgundy",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/Castles_Burgundy.png?v=1778428963",
+      "previous_image": "assets/demo-products/12-the-castles-of-burgundy.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/the-castles-of-burgundy-special-edition",
+      "source_product_title": "The Castles of Burgundy: Special Edition",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "UNO",
+      "url": "https://cdn.shopify.com/s/files/1/0600/0141/9429/files/k33zfqfgrq9bwdfuxu7k.png?v=1781708126",
+      "previous_image": "assets/demo-products/13-uno.svg",
+      "source_page": "https://shop.mattel.com/products/uno-card-game-42003",
+      "source_product_title": "UNO Card Game For Kid, Adult & Family Night & Parties, Color Blind Accessible & Customizable Cards",
+      "width": 3000,
+      "height": 3000
+    },
+    {
+      "ten_san_pham": "Exploding Kittens",
+      "url": "https://cdn.shopify.com/s/files/1/0345/9180/1483/files/EKOEAngled.png?v=1741032953",
+      "previous_image": "assets/demo-products/14-exploding-kittens.svg",
+      "source_page": "https://www.explodingkittens.com/products/exploding-kittens-original-edition",
+      "source_product_title": "Exploding Kittens: Original Edition",
+      "width": 1400,
+      "height": 1400
+    },
+    {
+      "ten_san_pham": "Sushi Go!",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CSG-SUSHI_1_c6076afd-e318-4dfe-ac23-ffe2c97b1a52.jpg?v=1795100101",
+      "previous_image": "assets/demo-products/15-sushi-go.svg",
+      "source_page": "https://www.asmodee.co.uk/products/csg-sushi-sushi-go",
+      "source_product_title": "Sushi Go!",
+      "width": 1680,
+      "height": 1680
+    },
+    {
+      "ten_san_pham": "The Mind",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic3979766.png?v=1578609394",
+      "previous_image": "assets/demo-products/16-the-mind.svg",
+      "source_page": "https://www.boardgamebliss.com/products/the-mind",
+      "source_product_title": "The Mind (German Import)",
+      "width": 1170,
+      "height": 1548
+    },
+    {
+      "ten_san_pham": "Love Letter",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/LoveLetter.png?v=1750846219",
+      "previous_image": "assets/demo-products/17-love-letter.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/love-letter-classic-eco-box",
+      "source_product_title": "Love Letter Classic (Eco Box)",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Jaipur",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/products/Jaipur.png?v=1770381017",
+      "previous_image": "assets/demo-products/18-jaipur.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/jaipur",
+      "source_product_title": "Jaipur (Second Edition)",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "The Crew: The Quest for Planet Nine",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic5078567.jpg?v=1575311265",
+      "previous_image": "assets/demo-products/19-the-crew-the-quest-for-planet-nine.svg",
+      "source_page": "https://www.boardgamebliss.com/products/the-crew-the-quest-for-planet-nine",
+      "source_product_title": "The Crew: The Quest for Planet Nine",
+      "width": 1790,
+      "height": 2497
+    },
+    {
+      "ten_san_pham": "One Night Ultimate Werewolf",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/BEZONUWA_1.jpg?v=1795089597",
+      "previous_image": "assets/demo-products/20-one-night-ultimate-werewolf.svg",
+      "source_page": "https://www.asmodee.co.uk/products/bezonuwa-one-night-ultimate-werewolf",
+      "source_product_title": "One Night Ultimate Werewolf",
+      "width": 1197,
+      "height": 1030
+    },
+    {
+      "ten_san_pham": "Telestrations",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CSGTELE25_1.jpg?v=1795105631",
+      "previous_image": "assets/demo-products/21-telestrations.svg",
+      "source_page": "https://www.asmodee.co.uk/products/csgtele25-telestrations",
+      "source_product_title": "Telestrations",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Just One",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/imgi_44_REPJOEN01_2_43651d12-9174-4a66-a152-d71de3e12cd4.jpg?v=1752752573",
+      "previous_image": "assets/demo-products/22-just-one.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/just-one-refresh",
+      "source_product_title": "Just One",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Wavelength",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic4552862.png?v=1577199389",
+      "previous_image": "assets/demo-products/23-wavelength.svg",
+      "source_page": "https://www.boardgamebliss.com/products/wavelength",
+      "source_product_title": "Wavelength",
+      "width": 2500,
+      "height": 2500
+    },
+    {
+      "ten_san_pham": "Decrypto",
+      "url": "https://www.hachetteboardgames.com/cdn/shop/files/Web_Decrypto-boxleft.jpg?v=1724880966&width=1946",
+      "previous_image": "assets/demo-products/24-decrypto.svg",
+      "source_page": "https://www.hachetteboardgames.com/products/decrypto",
+      "source_product_title": "Decrypto",
+      "width": 1080,
+      "height": 1080
+    },
+    {
+      "ten_san_pham": "Spyfall",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic2453926_lg.jpg?v=1578608982",
+      "previous_image": "assets/demo-products/25-spyfall.svg",
+      "source_page": "https://www.boardgamebliss.com/products/spyfall",
+      "source_product_title": "Spyfall",
+      "width": 1024,
+      "height": 1023
+    },
+    {
+      "ten_san_pham": "Secret Hitler",
+      "url": "https://www.boardgamebandit.ca/cdn/shop/products/secret-hitler-board-game_1024x1024.jpg?v=1610330614",
+      "previous_image": "assets/demo-products/26-secret-hitler.svg",
+      "source_page": "https://www.boardgamebandit.ca/products/secret-hitler-board-game-canada",
+      "source_product_title": "Secret Hitler",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Splendor",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/ASMSCSPL01US24A_1_00e0825b-ff24-4d84-9955-30936f4d6030.jpg?v=1795082387",
+      "previous_image": "assets/demo-products/27-splendor.svg",
+      "source_page": "https://www.asmodee.co.uk/products/asmscspl01us24a-splendor",
+      "source_product_title": "Splendor",
+      "width": 1500,
+      "height": 1500
+    },
+    {
+      "ten_san_pham": "King of Tokyo",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic3043734_lg_2df29a70-4642-4637-8138-c8c8a505fe44.jpg?v=1578609129",
+      "previous_image": "assets/demo-products/28-king-of-tokyo.svg",
+      "source_page": "https://www.boardgamebliss.com/products/king-of-tokyo-new-edition",
+      "source_product_title": "King of Tokyo (New Edition)",
+      "width": 1024,
+      "height": 1023
+    },
+    {
+      "ten_san_pham": "Kingdomino",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/files/Kingdomino_1_8a76701e-0b92-469e-b160-5bd7e88b7dac.png?v=1770654200",
+      "previous_image": "assets/demo-products/29-kingdomino.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/kingdomino",
+      "source_product_title": "Kingdomino",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Cascadia",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic5100691.jpg?v=1619494607",
+      "previous_image": "assets/demo-products/30-cascadia.svg",
+      "source_page": "https://www.boardgamebliss.com/products/cascadia",
+      "source_product_title": "Cascadia (Retail Edition)",
+      "width": 1200,
+      "height": 1200
+    },
+    {
+      "ten_san_pham": "Patchwork",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/LOG0075_1_6ec361ad-afca-482a-bf2f-31b7af314bba.jpg?v=1795263011",
+      "previous_image": "assets/demo-products/31-patchwork.svg",
+      "source_page": "https://www.asmodee.co.uk/products/log0075-patchwork",
+      "source_product_title": "Patchwork",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "The Quacks of Quedlinburg",
+      "url": "https://happypiranha.com/cdn/shop/products/quacks_of_quedlinburg_1.png?v=1666361895&width=1445",
+      "previous_image": "assets/demo-products/32-the-quacks-of-quedlinburg.svg",
+      "source_page": "https://happypiranha.com/products/quacks-of-quedlinburg-board-game",
+      "source_product_title": "The Quacks of Quedlinburg",
+      "width": 1445,
+      "height": 1445
+    },
+    {
+      "ten_san_pham": "Dobble",
+      "url": "https://cdn.shopify.com/s/files/1/2003/4581/products/Dobble_1.png?v=1749121319",
+      "previous_image": "assets/demo-products/33-dobble.svg",
+      "source_page": "https://thirstymeeples.co.uk/products/dobble",
+      "source_product_title": "Dobble",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Ticket to Ride: Europe",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/DOW7202NA_1.jpg?v=1795106945",
+      "previous_image": "assets/demo-products/34-ticket-to-ride-europe.svg",
+      "source_page": "https://www.asmodee.co.uk/products/dow7202na-ticket-to-ride-europe",
+      "source_product_title": "Ticket to Ride Europe",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Forbidden Island",
+      "url": "https://gamewright.com/images/twenty/GAMEWRIGHT-317.jpg",
+      "previous_image": "assets/demo-products/35-forbidden-island.svg",
+      "source_page": "https://gamewright.com/product/Forbidden-island",
+      "source_product_title": "Forbidden Island",
+      "width": 1500,
+      "height": 1500
+    },
+    {
+      "ten_san_pham": "Forbidden Desert",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/Forbidden_Desert.jpg?v=1578608844",
+      "previous_image": "assets/demo-products/36-forbidden-desert.svg",
+      "source_page": "https://www.boardgamebliss.com/products/forbidden-desert",
+      "source_product_title": "Forbidden Desert",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Hanabi",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic1600614_lg.png?v=1578608872",
+      "previous_image": "assets/demo-products/37-hanabi.svg",
+      "source_page": "https://www.boardgamebliss.com/products/hanabi",
+      "source_product_title": "Hanabi",
+      "width": 1030,
+      "height": 821
+    },
+    {
+      "ten_san_pham": "Mysterium",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/LIBMYST2501_1.jpg?v=1795262584",
+      "previous_image": "assets/demo-products/38-mysterium.svg",
+      "source_page": "https://www.asmodee.co.uk/products/libmyst2501-mysterium-refresh",
+      "source_product_title": "Mysterium Refresh",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Spirit Island",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/GTGSISL-CORE_1_605ff82f-86b6-43e7-b5dd-a7964079b6f0.jpg?v=1795256300",
+      "previous_image": "assets/demo-products/39-spirit-island.svg",
+      "source_page": "https://www.asmodee.co.uk/products/gtgsisl-core-spirit-island",
+      "source_product_title": "Spirit Island",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "The Crew: Mission Deep Sea",
+      "url": "https://thamesandkosmos.com/cdn/shop/products/TheCrew2_3DBox.jpg?v=1667421638&width=1200",
+      "previous_image": "assets/demo-products/40-the-crew-mission-deep-sea.svg",
+      "source_page": "https://thamesandkosmos.com/collections/family-strategy/products/the-crew-mission-deep-sea",
+      "source_product_title": "The Crew: Mission Deep Sea",
+      "width": 1000,
+      "height": 1000
+    },
+    {
+      "ten_san_pham": "Sky Team",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/products/pic7398904.jpg?v=1691101666",
+      "previous_image": "assets/demo-products/41-sky-team.svg",
+      "source_page": "https://www.boardgamebliss.com/products/sky-team",
+      "source_product_title": "Sky Team",
+      "width": 2176,
+      "height": 3003
+    },
+    {
+      "ten_san_pham": "CATAN: Seafarers",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CN3083_1.jpg?v=1795099500",
+      "previous_image": "assets/demo-products/42-catan-seafarers.svg",
+      "source_page": "https://www.asmodee.co.uk/products/cn3083-catan-seafarers-expansion-6th-edition",
+      "source_product_title": "CATAN Seafarers Expansion 6th Edition",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "CATAN: Cities & Knights",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/CN3087_1.jpg?v=1795099531",
+      "previous_image": "assets/demo-products/43-catan-cities-knights.svg",
+      "source_page": "https://www.asmodee.co.uk/products/cn3087-catan-cities-and-knights-expansion-6th-edition",
+      "source_product_title": "CATAN Cities and Knights Expansion 6th Edition",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Ticket to Ride: Europa 1912",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/DOW720111_1.jpg?v=1795106798",
+      "previous_image": "assets/demo-products/44-ticket-to-ride-europa-1912.svg",
+      "source_page": "https://www.asmodee.co.uk/products/dow720111-ticket-to-ride-europa-1912",
+      "source_product_title": "Ticket To Ride: Europa 1912",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Dixit: Memories",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/ASMDIX08US_1.jpg?v=1795081168",
+      "previous_image": "assets/demo-products/45-dixit-memories.svg",
+      "source_page": "https://www.asmodee.co.uk/products/asmdix08us-dixit-6-memories",
+      "source_product_title": "Dixit 6: Memories",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Wingspan: European Expansion",
+      "url": "https://cdn.shopify.com/s/files/1/0900/3540/files/WingspanEuropeanExpansionBoardGame.png?v=1706204572",
+      "previous_image": "assets/demo-products/46-wingspan-european-expansion.svg",
+      "source_page": "https://store.stonemaiergames.com/products/wingspan-european-expansion",
+      "source_product_title": "Wingspan: European Expansion",
+      "width": 1283,
+      "height": 911
+    },
+    {
+      "ten_san_pham": "Terraforming Mars: Prelude",
+      "url": "https://cdn.shopify.com/s/files/1/0572/1076/5512/files/SG7202_1.jpg?v=1795437398",
+      "previous_image": "assets/demo-products/47-terraforming-mars-prelude.svg",
+      "source_page": "https://www.asmodee.co.uk/products/sg7202-terraforming-mars-prelude",
+      "source_product_title": "Terraforming Mars: Prelude",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "Carcassonne: Inns & Cathedrals",
+      "url": "https://cdn.shopify.com/s/files/1/0274/9631/files/pic9210962.jpg?v=1764071165",
+      "previous_image": "assets/demo-products/48-carcassonne-inns-cathedrals.svg",
+      "source_page": "https://www.boardgamebliss.com/products/carcassonne-expansion-1-inns-cathedrals",
+      "source_product_title": "Carcassonne: Expansion 1 – Inns & Cathedrals (Refresh)",
+      "width": 1326,
+      "height": 1940
+    },
+    {
+      "ten_san_pham": "Pandemic: On the Brink",
+      "url": "https://store.asmodee.com/cdn/shop/products/ZM7111-image0_2000.jpg?v=1691433574",
+      "previous_image": "assets/demo-products/49-pandemic-on-the-brink.svg",
+      "source_page": "https://store.asmodee.com/products/pandemic-on-the-brink",
+      "source_product_title": "Pandemic: On the Brink",
+      "width": 2000,
+      "height": 2000
+    },
+    {
+      "ten_san_pham": "7 Wonders: Leaders",
+      "url": "https://cdn.svc.asmodee.net/production-rprod/storage/extensions/7W-leaders/le-box-3d-left-15949116017cIKu.png",
+      "previous_image": "assets/demo-products/50-7-wonders-leaders.svg",
+      "source_page": "https://www.rprod.com/en/games/7-wonders/leaders",
+      "source_product_title": "7 Wonders: Leaders",
+      "width": 780,
+      "height": 1535
+    }
+  ]
+}

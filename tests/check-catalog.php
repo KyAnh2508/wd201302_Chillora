@@ -37,7 +37,23 @@ try {
     $again = App\Support\DemoCatalog::seed($pdo);
     ensureCatalog($again['added'] === 0 && $again['total'] === 50, 'Chạy lại seed sinh trùng.');
     ensureCatalog($pdo->query('SELECT * FROM san_pham ORDER BY id_san_pham')->fetchAll() === $snapshot, 'Chạy lại làm đổi sản phẩm.');
-    echo "PASS: 50 sản phẩm, 9 mở rộng; seed lặp không trùng; giữ giá/mô tả/ID/đơn cũ; ánh xạ danh mục theo tên.\n";
+    $images = json_decode(file_get_contents(__DIR__ . '/../database/product-images.json'), true, 64, JSON_THROW_ON_ERROR)['products'];
+    $restoreImage = $pdo->prepare('UPDATE san_pham SET anh_dai_dien=? WHERE ten_san_pham=?');
+    foreach ($images as $image) $restoreImage->execute([$image['previous_image'], $image['ten_san_pham']]);
+    $pdo->exec("UPDATE san_pham SET anh_dai_dien='assets/uploads/custom-uno.webp' WHERE ten_san_pham='UNO'");
+    $beforeImages = $pdo->query('SELECT * FROM san_pham ORDER BY id_san_pham')->fetchAll();
+    ensureCatalog(App\Support\ProductImages::update($pdo)['updated'] === 49, 'Chưa đổi đủ ảnh mẫu hoặc ghi đè ảnh riêng.');
+    $afterImages = $pdo->query('SELECT * FROM san_pham ORDER BY id_san_pham')->fetchAll();
+    foreach ($afterImages as $index => $product) {
+        $beforeImage = $beforeImages[$index];
+        unset($beforeImage['anh_dai_dien'], $product['anh_dai_dien']);
+        ensureCatalog($product === $beforeImage, 'Đổi ảnh làm thay đổi dữ liệu khác.');
+    }
+    ensureCatalog($pdo->query("SELECT anh_dai_dien FROM san_pham WHERE ten_san_pham='UNO'")->fetchColumn() === 'assets/uploads/custom-uno.webp', 'Ghi đè ảnh do Admin tự sửa.');
+    ensureCatalog($pdo->query('SELECT anh_dai_dien FROM san_pham WHERE id_san_pham=200')->fetchColumn() === $images[0]['url'], 'Đổi ảnh phụ thuộc ID cố định.');
+    ensureCatalog(App\Support\ProductImages::update($pdo)['updated'] === 0, 'Chạy lại đổi ảnh không ổn định.');
+    ensureCatalog($pdo->query('SELECT * FROM don_hang WHERE id_don_hang=1')->fetch() === $beforeOrder, 'Đổi ảnh làm thay đổi đơn hàng.');
+    echo "PASS: 50 sản phẩm, 9 mở rộng; seed/đổi ảnh lặp an toàn; giữ giá/mô tả/ID/đơn cũ/ảnh Admin tự sửa; ánh xạ theo tên.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, 'FAIL: ' . $error->getMessage() . PHP_EOL);
     $failed = true;
