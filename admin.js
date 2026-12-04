@@ -35,7 +35,8 @@ let user = null,
   },
   tab = "dashboard",
   timer,
-  tabRequest = 0;
+  tabRequest = 0,
+  orderDialogRequest = 0;
 const tabs = JSON.parse($("#admin-shell-template").dataset.tabs);
 const statuses = ["Chờ xác nhận", "Đã xác nhận", "Hoàn tất", "Đã hủy"];
 function status(s) {
@@ -53,6 +54,7 @@ function modal(title, body) {
   if (!$("#dialog").open) $("#dialog").showModal();
 }
 function close() {
+  orderDialogRequest++;
   if ($("#dialog").open) $("#dialog").close();
 }
 // [T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng nhập Admin dùng cùng API /login và kiểm tra role.
@@ -230,7 +232,7 @@ function categories() {
 function orders() {
   return (
     head("Đơn hàng", "Theo dõi, xác nhận và cập nhật trạng thái đơn hàng.") +
-    `<section class="admin-section"><div class="toolbar"><input id="orderSearch" placeholder="Tìm mã đơn hoặc khách hàng..." style="max-width:350px"><select id="orderFilter"><option value="">Tất cả trạng thái</option>${statuses.map((s) => `<option>${s}</option>`).join("")}</select></div><div id="orderTable">${orderTable(data.orders)}</div></section>`
+    `<section class="admin-section"><div class="toolbar"><input id="orderSearch" aria-label="Tìm đơn hàng trong Admin" placeholder="Tìm mã đơn hoặc khách hàng..." style="max-width:350px"><select id="orderFilter" aria-label="Lọc trạng thái đơn hàng"><option value="">Tất cả trạng thái</option>${statuses.map((s) => `<option>${s}</option>`).join("")}</select></div><p id="orderResults" role="status">${data.orders.length} đơn hàng</p><div id="orderTable">${orderTable(data.orders)}</div></section>`
   );
 }
 // [T10] Phụ trách: Kỳ Anh | View người dùng; nút khóa gọi API, không chỉ ẩn trên giao diện.
@@ -303,19 +305,13 @@ function render() {
       $("#customerResults").textContent = `${list.length} khách hàng`;
     };
   if (tab === "orders") {
-    let update = () =>
-      ($("#orderTable").innerHTML = orderTable(
-        data.orders.filter(
-          (o) =>
-            (!$("#orderFilter").value ||
-              o.status === $("#orderFilter").value) &&
-            `${o.code} ${o.name}`
-              .toLowerCase()
-              .includes($("#orderSearch").value.toLowerCase()),
-        ),
-      ));
-    $("#orderSearch").oninput = update;
-    $("#orderFilter").onchange = update;
+    const update = () => {
+      const query = $("#orderSearch").value.trim().toLowerCase();
+      const matches = data.orders.filter((order) => (!$("#orderFilter").value || order.status === $("#orderFilter").value) && `${order.code} ${order.name} ${order.email}`.toLowerCase().includes(query));
+      $("#orderTable").innerHTML = orderTable(matches);
+      $("#orderResults").textContent = `${matches.length} đơn hàng`;
+    };
+    $("#orderSearch").oninput = update; $("#orderFilter").onchange = update;
   }
 }
 function input(name, label, val = "", type = "text", extra = "") {
@@ -387,24 +383,25 @@ function categoryForm(c) {
   );
   submitForm((d) => api("/admin/categories", c ? "PUT" : "POST", d));
 }
+// [GD3-40] Phụ trách: Kỳ Anh | Xem đơn qua API có phân quyền; giữ giá chốt và bỏ kết quả tải modal đã đóng.
 async function orderForm(id) {
-  const { order: o, items } = await api("/admin/orders/" + id);
-  const allowed = {
-    "Chờ xác nhận": ["Đã xác nhận", "Đã hủy"],
-    "Đã xác nhận": ["Hoàn tất", "Đã hủy"],
-    "Hoàn tất": [],
-    "Đã hủy": [],
-  };
-  modal(
-    "Đơn " + o.code,
-    `<p>${status(o.status)} · ${esc(o.created.replace("T", " "))}</p><div class="panel"><b>${esc(o.name)}</b><p>${esc(o.email)}<br>${esc(o.phone)}${o.note ? "<br>" + esc(o.note) : ""}</p>${items.map((i) => `<div class="order-row"><span>${esc(i.name)} × ${i.qty}</span><b>${money(i.price * i.qty)}</b></div>`).join("")}${o.coupon ? `<p>Mã ${esc(o.coupon)} · Giảm ${money(o.discount)}</p>` : ""}<div class="total"><span>Tổng tiền</span><strong>${money(o.total)}</strong></div></div><form id="editForm" style="margin-top:15px">${select(
-      "status",
-      "Cập nhật trạng thái",
-      [o.status, ...allowed[o.status]].map((s) => [s, s]),
-      o.status,
-    )}<p class="product-meta">Đơn hoàn tất cho phép người mua đánh giá. Đơn hủy trả lại lượt dùng mã.</p><div class="error" id="formError"></div><button class="btn full" type="submit" ${allowed[o.status].length ? "" : "disabled"}>Cập nhật đơn hàng</button></form>`,
-  );
-  submitForm((d) => api("/admin/orders/" + id, "PUT", d));
+  const request = ++orderDialogRequest;
+  modal("Chi tiết đơn hàng", '<p role="status">Đang tải đơn hàng…</p>');
+  try {
+    const {order, items} = await api("/admin/orders/" + id);
+    if (request !== orderDialogRequest || !$("#dialog").open) return;
+    const allowed = {"Chờ xác nhận":["Đã xác nhận","Đã hủy"],"Đã xác nhận":["Hoàn tất","Đã hủy"],"Hoàn tất":[],"Đã hủy":[]};
+    const next = allowed[order.status] || [];
+    modal("Đơn " + order.code, `<p>${status(order.status)} · ${esc(order.created.replace("T", " "))}</p><div class="panel"><h3>Người đặt</h3><p><b>${esc(order.name)}</b><br>${esc(order.email)}<br>${esc(order.phone)}</p>
+      ${order.note ? `<p class="order-note">Ghi chú: ${esc(order.note)}</p>` : ""}<h3>Sản phẩm</h3>${items.map((item) => `<div class="order-row"><span>${esc(item.name)}<br><small>${money(item.price)} × ${item.qty}</small></span><b>${money(item.price * item.qty)}</b></div>`).join("")}
+      <div class="order-row"><span>Tiền hàng</span><strong>${money(items.reduce((total,item) => total + item.price * item.qty,0))}</strong></div>
+      ${order.coupon ? `<div class="order-row"><span>Mã ${esc(order.coupon)}</span><strong>−${money(order.discount)}</strong></div>` : ""}<div class="total"><span>Tổng tiền</span><strong>${money(order.total)}</strong></div></div>
+      <form id="editForm" style="margin-top:15px">${select("status","Cập nhật trạng thái",[order.status,...next].map((name)=>[name,name]),order.status)}<p class="product-meta">${next.length ? "Chọn trạng thái tiếp theo rồi xác nhận cập nhật." : "Đơn đã kết thúc, chỉ xem thông tin."}</p><div class="error" id="formError" role="alert"></div><button class="btn full" type="submit" ${next.length ? "" : "disabled"}>Cập nhật đơn hàng</button></form>`);
+    submitForm((payload) => api("/admin/orders/" + id, "PUT", payload));
+  } catch (error) {
+    if (request !== orderDialogRequest || !$("#dialog").open) return;
+    modal("Chưa tải được đơn hàng", `<div role="alert"><p>${esc(error.message)}</p><button class="btn secondary" data-act="order" data-id="${Number(id)}">Thử lại</button></div>`);
+  }
 }
 function couponForm(c) {
   c = c || {
