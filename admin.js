@@ -206,22 +206,34 @@ function orders() {
   );
 }
 // [T10] Phụ trách: Kỳ Anh | View người dùng; nút khóa gọi API, không chỉ ẩn trên giao diện.
+function customerTable(customers) {
+  return table(
+    ["ID", "Họ tên", "Email", "Số đơn", "Trạng thái", "Thao tác"],
+    customers.map((c) =>
+      tr(
+        c.id,
+        esc(c.name),
+        esc(c.email),
+        data.orders.filter((o) => o.user_id === c.id).length,
+        c.active ? "Hoạt động" : "Đã khóa",
+        `<button class="btn small secondary" data-act="customer-view" data-id="${c.id}">Xem</button> <button class="text-btn" data-act="customer-toggle" data-id="${c.id}">${c.active ? "Khóa" : "Mở khóa"}</button>`,
+      ),
+    ),
+  );
+}
 function customers() {
   return (
-    head("Khách hàng", "Quản lý trạng thái tài khoản khách hàng.") +
-    `<section class="admin-section">${table(
-      ["ID", "Họ tên", "Email", "Số đơn", "Trạng thái", "Thao tác"],
-      data.customers.map((c) =>
-        tr(
-          c.id,
-          esc(c.name),
-          esc(c.email),
-          data.orders.filter((o) => o.user_id === c.id).length,
-          c.active ? "Hoạt động" : "Đã khóa",
-          `<button class="btn small secondary" data-act="customer-toggle" data-id="${c.id}">${c.active ? "Khóa" : "Mở khóa"}</button>`,
-        ),
-      ),
-    )}</section>`
+    head("Người dùng", "Xem thông tin và quản lý trạng thái tài khoản khách hàng.") +
+    `<section class="admin-section"><div class="toolbar"><input id="customerSearch" placeholder="Tìm tên hoặc email..." style="max-width:350px"><span class="product-meta">${data.customers.length} tài khoản</span></div><div id="customerTable">${customerTable(data.customers)}</div></section>`
+  );
+}
+function customerDetails(id) {
+  const customer = data.customers.find((c) => c.id === id);
+  if (!customer) throw Error("Không tìm thấy khách hàng.");
+  const orders = data.orders.filter((o) => o.user_id === customer.id);
+  modal(
+    "Thông tin người dùng",
+    `<div class="panel"><div class="order-row"><strong>${esc(customer.name)}</strong><span class="status ${customer.active ? "" : "cancel"}">${customer.active ? "Hoạt động" : "Đã khóa"}</span></div><p>Email: ${esc(customer.email)}<br>Số điện thoại: ${customer.phone ? esc(customer.phone) : "Chưa cung cấp"}<br>Ngày tạo: ${esc((customer.created || "").replace("T", " ") || "—")}</p></div><section class="admin-section"><h3>Đơn hàng (${orders.length})</h3>${orders.length ? orders.map((o) => `<div class="order-row"><span><strong>${esc(o.code)}</strong><br><small>${esc(o.created.replace("T", " "))}</small></span>${status(o.status)}<strong>${money(o.total)}</strong></div>`).join("") : "<p>Chưa có đơn hàng.</p>"}</section>`,
   );
 }
 function coupons() {
@@ -261,6 +273,15 @@ function render() {
           p.name.toLowerCase().includes(e.target.value.toLowerCase()),
         ),
       ));
+  if (tab === "customers")
+    $("#customerSearch").oninput = (e) => {
+      const q = e.target.value.trim().toLowerCase();
+      $("#customerTable").innerHTML = customerTable(
+        data.customers.filter((c) =>
+          `${c.name} ${c.email}`.toLowerCase().includes(q),
+        ),
+      );
+    };
   if (tab === "orders") {
     let update = () =>
       ($("#orderTable").innerHTML = orderTable(
@@ -456,12 +477,17 @@ document.addEventListener("click", async (e) => {
       render();
       toast("Đã xóa mã");
     }
+    if (a === "customer-view") customerDetails(Number(id));
     if (a === "customer-toggle") {
       const c = data.customers.find((c) => c.id === +id);
+      if (!c) throw Error("Không tìm thấy khách hàng.");
+      const active = !c.active;
+      if (!confirm(`${active ? "Mở khóa" : "Khóa"} tài khoản của ${c.name}?`))
+        return;
       await api("/admin/customers/" + id, "PUT", { active: c.active ? 0 : 1 });
       await refresh();
       render();
-      toast("Đã cập nhật tài khoản");
+      toast(active ? "Đã mở khóa tài khoản." : "Đã khóa tài khoản.");
     }
   } catch (err) {
     toast(err.message);
