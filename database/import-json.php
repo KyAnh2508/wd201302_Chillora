@@ -27,6 +27,7 @@ $tables = [
     "don_hang",
     "chi_tiet_don_hang",
     "danh_gia",
+    "bien_dong_ma",
 ];
 $pdo = null;
 $locked = false;
@@ -98,6 +99,7 @@ try {
         }
     }
     $pdo->exec(file_get_contents(__DIR__ . "/schema.sql"));
+    App\Support\VoucherSchema::migrate($pdo);
     $pdo->beginTransaction();
     $counts = [];
     foreach ($tables as $table) {

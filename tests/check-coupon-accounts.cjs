@@ -17,18 +17,18 @@ if(!base||process.env.CHILLORA_WRITE_TESTS!=='1')throw Error('Cần CHILLORA_TES
   await admin('/admin/coupons','POST',coupon);
   const p=(await a('/catalog')).products[0],items=[{id:p.id,qty:1}];
   async function option(api,extra={}){return(await api('/coupons/available','POST',{items,...extra})).coupons.find(c=>c.code===code);}
-  for(const api of [a,b]){const c=await option(api);assert.equal(c.used,0);assert.equal(c.remaining,1);assert.equal(c.eligible,true);}
+  for(const api of [a,b]){const c=await option(api);assert.equal(c.remaining,1);assert.equal(c.eligible,true);}
   const order=(api,email)=>api('/orders','POST',{name:'QA Coupon Account',email,phone:'0901234567',note:'Dữ liệu test riêng',items,coupon:code,expected_total:p.price-10000});
   const first=await order(a,emailA);
-  const used=await option(a,{user_id:userB.id});assert.equal(used.used,1);assert.equal(used.remaining,0);assert.equal(used.eligible,false,'Không được giả ID người dùng để vượt lượt');
+  const used=await option(a,{user_id:userB.id});assert.equal(used.remaining,0);assert.equal(used.eligible,false,'Không được giả ID người dùng để vượt lượt');
   await a('/coupons/check','POST',{code,items,user_id:userB.id},400);
   await a('/orders','POST',{name:'QA A',email:emailA,phone:'0901234567',note:'',items,coupon:code,expected_total:p.price-10000},400);
-  const fresh=await option(b);assert.equal(fresh.used,0);assert.equal(fresh.eligible,true);await order(b,emailB);
+  const fresh=await option(b);assert.equal(fresh.eligible,true);await order(b,emailB);
   const data=await admin('/admin/data'),saved=data.coupons.find(c=>c.code===code);
   assert.equal(saved.used,2);await admin('/admin/coupons','PUT',{...coupon,id:saved.id});
   const row=data.orders.find(o=>o.code===first.code);await admin('/admin/orders/'+row.id,'PUT',{status:'Đã hủy'});
-  const restored=await option(a);assert.equal(restored.used,0);assert.equal(restored.remaining,1);assert.equal(restored.eligible,true);
-  const stillUsed=await option(b);assert.equal(stillUsed.used,1);assert.equal(stillUsed.eligible,false);
+  const restored=await option(a);assert.equal(restored.remaining,1);assert.equal(restored.eligible,true);
+  const stillUsed=await option(b);assert.equal(stillUsed.eligible,false);
   console.log('PASS: mỗi TK dùng 1 lần độc lập; không giả ID/vượt lượt; Admin sửa mức 1 dù tổng đã dùng 2; hủy đơn trả đúng lượt cho TK đó.');
  }finally{for(const context of contexts)await context.dispose();}
 })().catch(error=>{console.error(error);process.exitCode=1;});

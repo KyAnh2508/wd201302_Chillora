@@ -230,8 +230,9 @@ function paintCouponChoices() {
   const date = value => new Intl.DateTimeFormat("vi-VN", {day:"2-digit", month:"2-digit", year:"numeric", timeZone:"Asia/Ho_Chi_Minh"}).format(new Date(value));
   const card = c => {
     const offer = c.type === "percent" ? `Giảm ${c.value}%` : `Giảm ${money(c.value)}`;
-    const usage = c.limit === null ? "Không giới hạn lượt mỗi tài khoản" : couponPersonalized ? `Bạn đã dùng ${c.used}/${c.limit} lượt · Còn ${c.remaining} lượt` : `Mỗi tài khoản dùng tối đa ${c.limit} lượt`;
-    return `<label class="voucher-card ${c.eligible ? "" : "is-unavailable"}"><span class="voucher-ticket" aria-hidden="true"><b>${c.type === "percent" ? `${c.value}%` : money(c.value)}</b><small>CHILLORA</small></span><span class="voucher-details"><strong>${esc(offer)}</strong>${c.type === "percent" && c.max !== null ? `<span>Tối đa ${money(c.max)}</span>` : ""}<span>Đơn tối thiểu ${money(c.min)}</span><span class="voucher-code">${esc(c.code)}</span><span>${esc(usage)}</span><small>Hiệu lực ${esc(date(c.start))} – ${esc(date(c.end))}</small>${!c.eligible ? `<span class="voucher-reason">${esc(c.reason)}</span>` : ""}</span><input type="radio" name="voucher" value="${esc(c.code)}" aria-label="Chọn mã ${esc(c.code)}" ${couponDraft === c.code ? "checked" : ""} ${!c.eligible || couponBusy ? "disabled" : ""}></label>`;
+    const usage = couponPersonalized ? `Ví của bạn: ${c.remaining} lượt` : `Nhận ${c.initial} lượt ban đầu khi đăng nhập`;
+    const earning = c.earn_min ? `Đơn hoàn tất từ ${money(c.earn_min)}: nhận thêm ${c.earn_qty} lượt cho lần mua sau` : "";
+    return `<label class="voucher-card ${c.eligible ? "" : "is-unavailable"}"><span class="voucher-ticket" aria-hidden="true"><b>${c.type === "percent" ? `${c.value}%` : money(c.value)}</b><small>CHILLORA</small></span><span class="voucher-details"><strong>${esc(offer)}</strong>${c.type === "percent" && c.max !== null ? `<span>Tối đa ${money(c.max)}</span>` : ""}<span>Đơn tối thiểu ${money(c.min)}</span><span class="voucher-code">${esc(c.code)}</span><span class="voucher-balance">${esc(usage)}</span>${earning ? `<span class="voucher-earning">${esc(earning)}</span>` : ""}<small>Hiệu lực ${esc(date(c.start))} – ${esc(date(c.end))}</small>${!c.eligible ? `<span class="voucher-reason">${esc(c.reason)}</span>` : ""}</span><input type="radio" name="voucher" value="${esc(c.code)}" aria-label="Chọn mã ${esc(c.code)}" ${couponDraft === c.code ? "checked" : ""} ${!c.eligible || couponBusy ? "disabled" : ""}></label>`;
   };
   const available = couponOptions.filter(c=>c.eligible), unavailable = couponOptions.filter(c=>!c.eligible);
   target.innerHTML = `<label class="voucher-none"><input type="radio" name="voucher" value="" ${couponDraft ? "" : "checked"}> Không dùng mã giảm giá</label>` + (couponOptions.length ? `${available.length ? `<h3>Mã có thể dùng</h3>${available.map(card).join("")}` : ""}${unavailable.length ? `<h3>Mã chưa đủ điều kiện</h3>${unavailable.map(card).join("")}` : ""}` : '<p class="product-meta">Hiện chưa có mã giảm giá.</p>');
@@ -245,7 +246,7 @@ function paintVoucherFooter() {
 }
 function openCoupons() {
   couponDraft = couponCode;
-  showDialog("Chọn mã giảm giá", `<div id="voucherPicker"><p class="product-meta">Chọn một ưu đãi cho đơn hàng của bạn.${user ? "" : " Đăng nhập khi đặt hàng để kiểm tra lượt dùng của tài khoản."}</p><div id="couponChoices" class="voucher-list" aria-live="polite"></div><p class="error" id="voucherError" role="alert"></p><div class="voucher-footer"><strong id="voucherSavings">Chọn tối đa 1 mã</strong><div class="actions"><button class="btn secondary" type="button" data-act="close">Hủy</button><button class="btn" id="confirmCoupon" type="button" data-act="confirm-coupon" disabled>Áp dụng</button></div></div></div>`);
+  showDialog("Chọn mã giảm giá", `<div id="voucherPicker"><p class="product-meta">Chọn một ưu đãi cho đơn hàng của bạn.${user ? "" : " Đăng nhập để xem ví mã của bạn."}</p><div id="couponChoices" class="voucher-list" aria-live="polite"></div><p class="error" id="voucherError" role="alert"></p><div class="voucher-footer"><strong id="voucherSavings">Chọn tối đa 1 mã</strong><div class="actions"><button class="btn secondary" type="button" data-act="close">Hủy</button><button class="btn" id="confirmCoupon" type="button" data-act="confirm-coupon" disabled>Áp dụng</button></div></div></div>`);
   dialog.classList.add("voucher-dialog");
   loadCouponOptions();
 }
@@ -378,7 +379,7 @@ function checkout() {
       cart = {}; couponCode = ""; discountAmount = 0;
       localStorage.setItem("chillora_coupon", JSON.stringify("")); store();
       if (version !== routeVersion) {toast("Đơn hàng đã được tạo. Xem trong tài khoản của bạn."); return;}
-      showView(`<div class="container page"><div class="panel form-narrow"><div class="eyebrow">Thank you for playing</div><h1>Đặt hàng thành công.</h1><p>Mã đơn hàng của bạn:</p><h2>${esc(result.code)}</h2><p>Tổng tiền: ${money(result.total)}${result.discount ? ` · Đã giảm ${money(result.discount)}` : ""}</p><div class="actions"><a class="btn" href="#account">Đơn hàng của tôi</a><a class="btn secondary" href="#shop">Tiếp tục mua sắm</a></div></div></div>`, "Đặt hàng thành công");
+      showView(`<div class="container page"><div class="panel form-narrow"><div class="eyebrow">Thank you for playing</div><h1>Đặt hàng thành công.</h1><p>Mã đơn hàng của bạn:</p><h2>${esc(result.code)}</h2><p>Tổng tiền: ${money(result.total)}${result.discount ? ` · Đã giảm ${money(result.discount)}` : ""}</p><p>Bạn sẽ nhận thêm mã vào ví sau khi đơn hoàn tất nếu đạt điều kiện chương trình.</p><div class="actions"><a class="btn" href="#account">Đơn hàng của tôi</a><a class="btn secondary" href="#shop">Tiếp tục mua sắm</a></div></div></div>`, "Đặt hàng thành công");
     } catch (error) {
       if (!form.isConnected || version !== routeVersion) return;
       errorBox.textContent = error.message;
@@ -411,7 +412,8 @@ function myOrderCard(order) {
 async function account() {
   if (!user) {auth(false); return;}
   const version = routeVersion, owner = user.id;
-  showView(`<div class="container page"><h1>Xin chào, ${esc(user.name)}.</h1><div class="panel"><div class="section-head"><h2>Đơn hàng của tôi</h2><button class="btn secondary" data-act="logout">Đăng xuất</button></div>${user.role === "admin" ? '<p><a href="admin.php" class="btn">Trang quản trị</a></p>' : ""}<div id="myOrders" aria-busy="true"><p role="status">Đang tải đơn hàng…</p></div></div></div>`, "Đơn hàng của tôi");
+  showView(`<div class="container page"><h1>Xin chào, ${esc(user.name)}.</h1><div class="panel"><div class="section-head"><h2>Đơn hàng của tôi</h2><button class="btn secondary" data-act="logout">Đăng xuất</button></div>${user.role === "admin" ? '<p><a href="admin.php" class="btn">Trang quản trị</a></p>' : ""}<section class="wallet-section" aria-labelledby="walletHeading"><div class="section-head"><h3 id="walletHeading">Ví mã giảm giá</h3><button class="text-btn" type="button" data-act="reload-wallet">Làm mới ví</button></div><div id="walletCards" aria-live="polite">Đang tải ví mã…</div></section><div id="myOrders" aria-busy="true"><p role="status">Đang tải đơn hàng…</p></div></div></div>`, "Đơn hàng của tôi");
+  loadWallet();
   try {
     const result = await api("/my-orders");
     if (version !== routeVersion || user?.id !== owner || !$("#myOrders")) return;
@@ -430,6 +432,20 @@ async function account() {
     if (version !== routeVersion || user?.id !== owner || !$("#myOrders")) return;
     $("#myOrders").setAttribute("aria-busy", "false");
     $("#myOrders").innerHTML = `<div role="alert"><p>${esc(error.message)}</p><button class="btn secondary" data-act="retry-orders">Thử lại</button></div>`;
+  }
+}
+// [VI-MA] Kỳ Anh | Hiển thị số lượng mã và cách nhận thêm ngay trong tài khoản.
+async function loadWallet() {
+  const target = $("#walletCards"), owner = user?.id, version = routeVersion;
+  if (!target || !owner) return;
+  target.textContent = "Đang tải ví mã…";
+  try {
+    const result = await api("/coupons/wallet");
+    if (!target.isConnected || user?.id !== owner || routeVersion !== version) return;
+    target.innerHTML = result.coupons.length ? result.coupons.map(c=>`<article class="wallet-card"><div><strong>${esc(c.code)}</strong><span class="wallet-quantity">${c.remaining} lượt</span><p>${c.type === "percent" ? `Giảm ${c.value}%${c.max !== null ? `, tối đa ${money(c.max)}` : ""}` : `Giảm ${money(c.value)}`} · Đơn từ ${money(c.min)}</p><p>${c.earn_min ? `Đơn hoàn tất từ ${money(c.earn_min)}: nhận thêm ${c.earn_qty} lượt cho lần mua sau.` : "Chưa có chương trình nhận thêm mã này."}</p></div></article>`).join("") : '<p>Ví chưa có mã giảm giá.</p>';
+  } catch(error) {
+    if (!target.isConnected || user?.id !== owner || routeVersion !== version) return;
+    target.innerHTML = `<p role="alert">${esc(error.message)}</p><button class="text-btn" type="button" data-act="reload-wallet">Tải lại ví mã</button>`;
   }
 }
 // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Form đăng ký/đăng nhập gọi API, nhận user và khôi phục giỏ theo tài khoản.
@@ -641,6 +657,7 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "close") closeDialog();
     if (a === "auth-switch") auth(Boolean(id));
+    if (a === "reload-wallet") loadWallet();
     if (a === "open-coupons") openCoupons();
     if (a === "retry-coupons") loadCouponOptions();
     if (a === "confirm-coupon" && !couponBusy && !couponLoading) {

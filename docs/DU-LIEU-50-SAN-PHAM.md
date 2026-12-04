@@ -1,6 +1,6 @@
 # Bộ 50 sản phẩm Chillora
 
-`database/db.json` hiện có **50 sản phẩm**, giữ 5 món ban đầu và bổ sung 45 món mới. Các dòng đơn, chi tiết đơn, giỏ và đánh giá mẫu cũ giữ nguyên PK/FK; schema vẫn 8 bảng/58 cột.
+`database/db.json` hiện có **50 sản phẩm**, giữ 5 món ban đầu và bổ sung 45 món mới. Các dòng đơn, chi tiết đơn, giỏ và đánh giá mẫu cũ giữ nguyên PK/FK; schema hiện có 9 bảng/68 cột sau khi bổ sung ví mã.
 
 | Danh mục | Số sản phẩm |
 |---|---:|
@@ -29,6 +29,6 @@ Dùng PHP của XAMPP theo CHAY-XAMPP.txt. Các lệnh dùng CSDL trong `app/con
 
 ## Kiểm tra
 
-`tests/check-catalog.php` tạo DB test tên riêng rồi dọn đúng DB đó: 50 sản phẩm, 9 mở rộng; seed/đổi ảnh lặp an toàn; giữ giá, mô tả, ID, đơn và ảnh Admin tự sửa; ánh xạ theo tên dù ID khác. `tests/check-fixture.php` kiểm tra fixture 67 dòng qua 8 bảng và tính toàn vẹn dữ liệu. `tests/check-mvc.php`/trình duyệt kiểm tra catalog, tìm/lọc, ảnh và chi tiết sản phẩm mới.
+`tests/check-catalog.php` tạo DB test tên riêng rồi dọn đúng DB đó: 50 sản phẩm, 9 mở rộng; seed/đổi ảnh lặp an toàn; giữ giá, mô tả, ID, đơn và ảnh Admin tự sửa; ánh xạ theo tên dù ID khác. `tests/check-fixture.php` kiểm tra fixture 67 dòng qua 9 bảng và tính toàn vẹn dữ liệu. `tests/check-mvc.php`/trình duyệt kiểm tra catalog, tìm/lọc, ảnh và chi tiết sản phẩm mới.
 
 Tham khảo quan hệ game gốc/bản mở rộng: [CATAN Seafarers](https://www.catan.com/seafarers), [CATAN Cities & Knights](https://www.catan.com/cities-knights), [Europa 1912](https://www.daysofwonder.com/game/ticket-to-ride-europa-1912/), [Wingspan European Expansion](https://europe.stonemaiergames.com/collections/wingspan/products/wingspan-european-expansion). Những nguồn này không phải nguồn giá mẫu trong dự án.

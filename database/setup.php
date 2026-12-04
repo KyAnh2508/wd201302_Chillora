@@ -27,6 +27,7 @@ $pdo->exec(
 );
 $pdo->exec("USE `$databaseName`");
 $pdo->exec(file_get_contents(__DIR__ . "/schema.sql"));
+App\Support\VoucherSchema::migrate($pdo);
 $catalog = App\Support\DemoCatalog::seed($pdo);
 $pdo->beginTransaction();
 try {
@@ -43,7 +44,7 @@ try {
         ]);
     }
     $q = $pdo->prepare(
-        "INSERT IGNORE INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot) VALUES(?,?,?,?,?,?,?,?)",
+        "INSERT IGNORE INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot,luot_ban_dau,nguong_nhan,luot_thuong) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
     );
     $q->execute([
         "CHILL10",
@@ -53,7 +54,7 @@ try {
         100000,
         "2020-01-01",
         "2036-01-01",
-        100,
+        null, 1, 500000, 1,
     ]);
     $q->execute([
         "CHILL50",
@@ -63,10 +64,10 @@ try {
         null,
         "2020-01-01",
         "2036-01-01",
-        100,
+        null, 1, null, 1,
     ]);
     $pdo->commit();
-    echo "Chillora MySQL ready: 8 tables, {$catalog['total']} products, admin account and 2 coupon codes.\n";
+    echo "Chillora MySQL ready: 9 tables, {$catalog['total']} products, admin account and 2 coupon codes.\n";
 } catch (Throwable $e) {
     $pdo->rollBack();
     throw $e;

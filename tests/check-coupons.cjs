@@ -18,7 +18,7 @@ if (!base) throw Error('Cần CHILLORA_TEST_URL trỏ tới bản demo kiểm th
   assert.equal(await page.locator('#couponChoices').count(),0,'Không trải danh sách mã trên giỏ');
   assert.equal(await page.locator('#couponInput').count(),0);
   await open();assert.ok(await ten().isDisabled());assert.ok(await page.locator('.voucher-card').count()>=2);
-  assert.match(await page.locator('#couponChoices').textContent(),/Mỗi tài khoản dùng tối đa/);
+  assert.match(await page.locator('#couponChoices').textContent(),/Nhận \d+ lượt ban đầu/);
   await page.getByRole('button',{name:'Hủy',exact:true}).click();
   const catalog = await page.evaluate(() => api('/catalog'));
   const unit = catalog.products.find(p=>p.id===13).price, qty = Math.ceil(500000/unit);

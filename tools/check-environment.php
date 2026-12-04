@@ -10,11 +10,11 @@ try {
     }
     try {$db = App\Core\Database::connection();}
     catch (Throwable $e) {throw new RuntimeException('Chưa kết nối được MySQL. Kiểm tra dịch vụ và app/config.php.');}
-    $expected = ['nguoi_dung','danh_muc','san_pham','gio_hang','ma_giam_gia','don_hang','chi_tiet_don_hang','danh_gia'];
+    $expected = ['nguoi_dung','danh_muc','san_pham','gio_hang','ma_giam_gia','don_hang','chi_tiet_don_hang','danh_gia','bien_dong_ma'];
     $tables = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
     if ($missing = array_diff($expected,$tables)) throw new RuntimeException('Thiếu bảng: '.implode(', ',$missing).'. Chạy database/setup.php cho CSDL dự án.');
     foreach (['assets/chillora-logo-original.png','assets/placeholder.svg','shop.js','admin.js','.htaccess'] as $file) {
         if (!is_file(__DIR__.'/../'.$file)) throw new RuntimeException('Thiếu file: '.$file);
     }
-    echo "PASS: PHP/extensions, MySQL, 8 bảng, logo/assets và file chạy XAMPP.\n";
+    echo "PASS: PHP/extensions, MySQL, 9 bảng gồm ví mã, logo/assets và file chạy XAMPP.\n";
 } catch (Throwable $error) {fwrite(STDERR,'FAIL: '.$error->getMessage()."\n");exit(1);}

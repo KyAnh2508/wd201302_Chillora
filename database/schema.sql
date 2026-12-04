@@ -29,8 +29,9 @@ CREATE TABLE IF NOT EXISTS ma_giam_gia (
  id_ma_giam_gia INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,ma_code VARCHAR(50) NOT NULL UNIQUE,
  loai_giam VARCHAR(20) NOT NULL,gia_tri DECIMAL(12,2) NOT NULL,don_toi_thieu DECIMAL(12,2) NOT NULL DEFAULT 0,
  giam_toi_da DECIMAL(12,2) NULL,bat_dau DATETIME NOT NULL,ket_thuc DATETIME NOT NULL,
- -- Giới hạn lượt trên MỖI tài khoản; NULL = không giới hạn. Đơn đã hủy không chiếm lượt.
+ -- gioi_han_luot giữ tương thích dữ liệu cũ; ví mã dùng ba cột cấu hình dưới đây.
  gioi_han_luot INT UNSIGNED NULL,trang_thai VARCHAR(20) NOT NULL DEFAULT 'bat',
+ luot_ban_dau INT UNSIGNED NOT NULL DEFAULT 1,nguong_nhan DECIMAL(12,2) NULL,luot_thuong INT UNSIGNED NOT NULL DEFAULT 1,
  CHECK(loai_giam IN ('phan_tram','so_tien')),CHECK(gia_tri>0 AND (loai_giam<>'phan_tram' OR gia_tri<=100)),
  CHECK(don_toi_thieu>=0),CHECK(giam_toi_da IS NULL OR giam_toi_da>0),CHECK(ket_thuc>bat_dau),
  CHECK(gioi_han_luot IS NULL OR gioi_han_luot>0)

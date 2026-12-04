@@ -73,14 +73,14 @@ try {
     $pdo->exec("USE `{$names[0]}`");
     $before = counts($pdo);
     verify(
-        count($before) === 8 && array_sum($before) === 67 && ($before["san_pham"] ?? 0) === 50,
+        count($before) === 9 && array_sum($before) === 67 && ($before["san_pham"] ?? 0) === 50,
         "Số bảng/dòng fixture sai",
     );
     $fields = 0;
     foreach (array_keys($before) as $t) {
         $fields += $pdo->query("SHOW COLUMNS FROM `$t`")->rowCount();
     }
-    verify($fields === 58, "Schema không có 58 cột như ERD");
+    verify($fields === 68, "Schema thiếu cấu hình ví mã hoặc bảng biến động");
     $hash = $pdo
         ->query(
             "SELECT mat_khau_hash FROM nguoi_dung WHERE email='khach@chillora.local'",
@@ -121,7 +121,7 @@ try {
     );
     [$code, $out] = importFixture("chillora_du_an_01");
     verify($code !== 0, "Tên DB thật không bị chặn");
-    echo "PASS: fixture 8 bảng/58 cột, hash mật khẩu, từ chối ghi đè, FK ghép, tổng tiền và rollback; giữ DB ứng dụng.\n";
+    echo "PASS: fixture 9 bảng/68 cột, hash mật khẩu, từ chối ghi đè, FK ghép, tổng tiền và rollback; giữ DB ứng dụng.\n";
 } catch (Throwable $e) {
     fwrite(STDERR, "FAIL: " . $e->getMessage() . "\n");
     $failed = true;

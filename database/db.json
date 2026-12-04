@@ -1,6 +1,6 @@
 {
   "_meta": {
-    "version": 2,
+    "version": 3,
     "description": "Dữ liệu giả lập phục vụ học tập; không phải dữ liệu khách hàng. MySQL vẫn là nơi ứng dụng đọc/ghi.",
     "demo_password": "Chillora@2026",
     "default_demo_database": "chillora_demo_du_an_01",
@@ -775,8 +775,11 @@
       "giam_toi_da": 100000,
       "bat_dau": "2020-01-01 00:00:00",
       "ket_thuc": "2036-01-01 00:00:00",
-      "gioi_han_luot": 100,
-      "trang_thai": "bat"
+      "gioi_han_luot": null,
+      "trang_thai": "bat",
+      "luot_ban_dau": 1,
+      "nguong_nhan": 500000,
+      "luot_thuong": 1
     },
     {
       "id_ma_giam_gia": 2,
@@ -787,8 +790,11 @@
       "giam_toi_da": null,
       "bat_dau": "2020-01-01 00:00:00",
       "ket_thuc": "2036-01-01 00:00:00",
-      "gioi_han_luot": 100,
-      "trang_thai": "bat"
+      "gioi_han_luot": null,
+      "trang_thai": "bat",
+      "luot_ban_dau": 1,
+      "nguong_nhan": null,
+      "luot_thuong": 1
     }
   ],
   "don_hang": [
@@ -854,5 +860,6 @@
       "noi_dung": "Đánh giá mẫu: trò chơi phù hợp cho buổi gặp mặt bạn bè.",
       "ngay_danh_gia": "2026-11-02 10:00:00"
     }
-  ]
+  ],
+  "bien_dong_ma": []
 }

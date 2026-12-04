@@ -226,7 +226,7 @@ function pricedItems(PDO $db, array $body, bool $lock = false): array
     return ["rows" => $rows, "total" => $total];
 }
 // [MA-GIAM-GIA] Phụ trách phối hợp: Võ Dũng | Kiểm tra hạn, mức đơn và lượt sử dụng; khóa mã khi chốt đơn.
-// [VOUCHER-TK] Kỳ Anh | Giới hạn theo tài khoản trong phiên/đơn; khách chỉ xem trước mức giảm.
+// [VI-MA] Kỳ Anh | Kiểm tra số dư ví trong phiên/đơn; khách chỉ xem trước mức giảm.
 function discount(PDO $db, string $code, int $total, bool $lock = false, ?int $userId = null): array
 {
     if ($code === "") {
@@ -257,13 +257,8 @@ function discount(PDO $db, string $code, int $total, bool $lock = false, ?int $u
         );
     }
     $userId ??= isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
-    $used = $userId === null ? 0 : (int) query(
-        $db,
-        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=? AND id_nguoi_dung=? AND trang_thai<>'da_huy'",
-        [$c["id_ma_giam_gia"], $userId],
-    )->fetchColumn();
-    if ($c["gioi_han_luot"] !== null && $used >= (int) $c["gioi_han_luot"]) {
-        fail("Tài khoản của bạn đã dùng hết lượt của mã này.");
+    if ($userId !== null && \App\Support\VoucherWallet::balance($db, $userId, $c) < 1) {
+        fail("Ví của bạn chưa có lượt mã này. Mua đủ điều kiện để nhận thêm mã cho lần sau.");
     }
     $amount =
         $c["loai_giam"] === "phan_tram"
@@ -292,8 +287,9 @@ function couponRows(PDO $db): array
             "value" => (int) $r["gia_tri"],
             "min" => (int) $r["don_toi_thieu"],
             "max" => $r["giam_toi_da"] !== null ? (int) $r["giam_toi_da"] : 0,
-            "limit" =>
-                $r["gioi_han_luot"] !== null ? (int) $r["gioi_han_luot"] : 0,
+            "initial" => (int) $r['luot_ban_dau'],
+            "earn_min" => $r['nguong_nhan'] === null ? 0 : (int) $r['nguong_nhan'],
+            "earn_qty" => (int) $r['luot_thuong'],
             "start" => str_replace(" ", "T", substr($r["bat_dau"], 0, 16)),
             "end" => str_replace(" ", "T", substr($r["ket_thuc"], 0, 16)),
             "active" => $r["trang_thai"] === "bat" ? 1 : 0,
@@ -302,7 +298,7 @@ function couponRows(PDO $db): array
         ],
         all(
             $db,
-            "SELECT m.*,(SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia AND d.trang_thai<>'da_huy') used,(SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia) ever_used FROM ma_giam_gia m ORDER BY m.id_ma_giam_gia DESC",
+            "SELECT m.*,(SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia AND d.trang_thai<>'da_huy') used,((SELECT COUNT(*) FROM don_hang d WHERE d.id_ma_giam_gia=m.id_ma_giam_gia)+(SELECT COUNT(*) FROM bien_dong_ma v WHERE v.id_ma_giam_gia=m.id_ma_giam_gia)) ever_used FROM ma_giam_gia m ORDER BY m.id_ma_giam_gia DESC",
         ),
     );
 }

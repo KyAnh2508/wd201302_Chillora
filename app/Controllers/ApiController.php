@@ -124,6 +124,10 @@ final class ApiController
                 respond(["ok" => true]);
             }
         }
+        if ($path === "/api/coupons/wallet" && $method === "GET") {
+            $owner = authenticated($u);
+            respond(\App\Support\AvailableCoupons::forCart($db, 0, (int) $owner['id_nguoi_dung']));
+        }
         if ($path === "/api/coupons/available" && $method === "POST") {
             $priced = pricedItems($db, $body);
             respond(\App\Support\AvailableCoupons::forCart($db, $priced['total'], $u ? (int) $u['id_nguoi_dung'] : null));
@@ -193,6 +197,7 @@ final class ApiController
                 ],
             );
             $oid = (int) $db->lastInsertId();
+            if ($off["id"] !== null) \App\Support\VoucherWallet::spend($db, (int) $a["id_nguoi_dung"], (int) $off["id"], $oid);
             foreach ($priced["rows"] as $r) {
                 query($db, "INSERT INTO chi_tiet_don_hang VALUES(?,?,?,?,?)", [
                     $oid,
@@ -498,13 +503,7 @@ final class ApiController
                     ) {
                         fail("Không thể chuyển sang trạng thái này.");
                     }
-                    if ($o["id_ma_giam_gia"]) {
-                        query(
-                            $db,
-                            "SELECT id_ma_giam_gia FROM ma_giam_gia WHERE id_ma_giam_gia=? FOR UPDATE",
-                            [$o["id_ma_giam_gia"]],
-                        );
-                    }
+                    \App\Support\VoucherWallet::onStatus($db, $o, $new);
                     query(
                         $db,
                         "UPDATE don_hang SET trang_thai=? WHERE id_don_hang=?",
@@ -533,7 +532,9 @@ final class ApiController
                 }
                 $min = num($body, "min", 0, 9999999999);
                 $max = num($body, "max", 0, 9999999999);
-                $limit = num($body, "limit", 0, 100000000);
+                $initial = num(['initial'=>$body['initial'] ?? $body['limit'] ?? 1], 'initial', 0, 10000);
+                $earnMin = num(['earn_min'=>$body['earn_min'] ?? 0], 'earn_min', 0, 9999999999);
+                $earnQty = num(['earn_qty'=>$body['earn_qty'] ?? 1], 'earn_qty', 1, 1000);
                 $active = num($body, "active", 0, 1);
                 $start = str_replace("T", " ", text($body, "start", 19));
                 $end = str_replace("T", " ", text($body, "end", 19));
@@ -570,16 +571,9 @@ final class ApiController
                         "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=?",
                         [$id],
                     )->fetchColumn();
+                    $ever += (int) query($db, 'SELECT COUNT(*) FROM bien_dong_ma WHERE id_ma_giam_gia=?', [$id])->fetchColumn();
                     if ($ever && $old["ma_code"] !== $code) {
-                        fail("Mã đã dùng không được đổi tên.");
-                    }
-                    $used = (int) query(
-                        $db,
-                        "SELECT COALESCE(MAX(u.used),0) FROM (SELECT COUNT(*) used FROM don_hang WHERE id_ma_giam_gia=? AND trang_thai<>'da_huy' GROUP BY id_nguoi_dung) u",
-                        [$id],
-                    )->fetchColumn();
-                    if ($limit && $limit < $used) {
-                        fail("Giới hạn mỗi tài khoản nhỏ hơn số lượt một tài khoản đã dùng.");
+                        fail("Mã đã phát vào ví không được đổi tên.");
                     }
                 }
                 $v = [
@@ -590,19 +584,20 @@ final class ApiController
                     $type === "percent" && $max ? $max : null,
                     $start,
                     $end,
-                    $limit ?: null,
+                    null,
                     $active ? "bat" : "tat",
+                    $initial, $earnMin ?: null, $earnQty,
                 ];
                 if ($id) {
                     query(
                         $db,
-                        "UPDATE ma_giam_gia SET ma_code=?,loai_giam=?,gia_tri=?,don_toi_thieu=?,giam_toi_da=?,bat_dau=?,ket_thuc=?,gioi_han_luot=?,trang_thai=? WHERE id_ma_giam_gia=?",
+                        "UPDATE ma_giam_gia SET ma_code=?,loai_giam=?,gia_tri=?,don_toi_thieu=?,giam_toi_da=?,bat_dau=?,ket_thuc=?,gioi_han_luot=?,trang_thai=?,luot_ban_dau=?,nguong_nhan=?,luot_thuong=? WHERE id_ma_giam_gia=?",
                         [...$v, $id],
                     );
                 } else {
                     query(
                         $db,
-                        "INSERT INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot,trang_thai) VALUES(?,?,?,?,?,?,?,?,?)",
+                        "INSERT INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot,trang_thai,luot_ban_dau,nguong_nhan,luot_thuong) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
                         $v,
                     );
                 }

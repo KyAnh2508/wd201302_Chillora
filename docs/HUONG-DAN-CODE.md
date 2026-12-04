@@ -24,7 +24,7 @@ Tài khoản quản trị mẫu: `admin@chillora.local` / `Chillora@2026`. `setu
 
 | Việc trong ảnh | File thực hiện | Kết quả |
 |---|---|---|
-| Khởi tạo CSDL MySQL, có dữ liệu mẫu | `database/schema.sql`, `setup.php`, `db.json`, `import-json.php` | 8 bảng, PK/FK, seed riêng để thử đầy đủ luồng mua và đánh giá |
+| Khởi tạo CSDL MySQL, có dữ liệu mẫu | `database/schema.sql`, `setup.php`, `db.json`, `import-json.php` | 9 bảng gồm sổ ví mã, PK/FK, seed riêng để thử đầy đủ luồng mua và đánh giá |
 | Giao diện User, cắt ghép layout cho MVC | `ShopController.php`, `app/Views/shop/`, `shop.js` | Header/footer/dialog dùng chung; nội dung các trang trong `#app` |
 | Giao diện Admin, cắt ghép layout cho MVC | `AdminController.php`, `app/Views/admin/`, `admin.js` | Sidebar/topbar/dialog dùng chung; nội dung tab trong `#content` |
 
