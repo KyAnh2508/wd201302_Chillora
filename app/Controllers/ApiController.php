@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
 namespace App\Controllers;
-// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Giữ các nghiệp vụ đang chạy; public Product đã tách Model/Controller.
-// Các nghiệp vụ khác vẫn dùng helper PDO trong Support/api_helpers.php; không coi là đã tách Model toàn bộ.
+// [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Product và Coupon đã tách Model/Controller; các nghiệp vụ còn lại vẫn dùng helper PDO.
 final class ApiController
 {
     public function dispatch(
