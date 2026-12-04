@@ -316,7 +316,7 @@ async function account() {
 }
 // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Form đăng ký/đăng nhập gọi API, nhận user và khôi phục giỏ theo tài khoản.
 function auth(register) {
-  app.innerHTML = `<div class="container page"><div class="panel form-narrow"><div class="eyebrow">Chillora membership</div><h1>${register ? "Tạo tài khoản" : "Đăng nhập"}</h1><form id="authForm">${register ? field("name", "Họ và tên") : ""}${field("email", "Email", "", "email")}${field("password", "Mật khẩu", "", "password")}<p class="product-meta">Mật khẩu ít nhất 8 ký tự.</p><div class="error" id="formError" role="alert"></div><button class="btn full">${register ? "Đăng ký" : "Đăng nhập"}</button></form><p style="margin-top:14px"><button class="text-btn" data-act="auth-switch" data-id="${register ? 0 : 1}">${register ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}</button></p></div></div>`;
+  app.innerHTML = `<div class="container page"><div class="panel form-narrow"><div class="eyebrow">Chillora membership</div><h1>${register ? "Tạo tài khoản" : "Đăng nhập"}</h1><form id="authForm">${register ? '<div class="field"><label for="f-name">Họ và tên</label><input id="f-name" name="name" maxlength="100" autocomplete="name" required></div>' : ""}<div class="field"><label for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="254" autocomplete="email" required></div><div class="field"><label for="f-password">Mật khẩu</label><input id="f-password" name="password" type="password" maxlength="128" ${register ? 'minlength="8" autocomplete="new-password"' : 'autocomplete="current-password"'} required></div>${register ? '<p class="product-meta">Mật khẩu cần ít nhất 8 ký tự.</p>' : ""}<div class="error" id="formError" role="alert"></div><button class="btn full">${register ? "Đăng ký" : "Đăng nhập"}</button></form><p style="margin-top:14px"><button class="text-btn" data-act="auth-switch" data-id="${register ? 0 : 1}">${register ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}</button></p></div></div>`;
   $("#authForm").onsubmit = async (e) => {
     e.preventDefault();
     const b = e.target.querySelector("button");
@@ -335,7 +335,7 @@ function auth(register) {
         nextRoute = "";
         go(target);
       } else account();
-      toast("Đăng nhập thành công");
+      toast(register ? "Đăng ký thành công" : "Đăng nhập thành công");
     } catch (err) {
       $("#formError").textContent = err.message;
       b.disabled = false;
@@ -501,7 +501,7 @@ document.addEventListener("click", async (e) => {
           });
     }
     if (a === "close") closeDialog();
-    if (a === "auth-switch") auth(Boolean(id));
+    if (a === "auth-switch") auth(id === "1");
     if (a === "remove-coupon") {
       couponCode = "";
       discountAmount = 0;
