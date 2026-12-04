@@ -1,5 +1,7 @@
 # Chillora — cửa hàng Board Game
 
+[Bàn giao mới theo sheet hai người: 10 PR riêng, thứ tự merge và kết quả kiểm tra](docs/PR-KY-ANH-GD2-GD3.md). Chạy bản đóng gói xem [CHAY-XAMPP.txt](CHAY-XAMPP.txt).
+
 [CV cần làm theo từng thành viên](CV-CAN-LAM.md) — kế hoạch hiện tại và điều kiện bàn giao.
 
 Giao diện Chillora chạy trên XAMPP bằng PHP 8.2, MySQL/PDO và JavaScript. Có danh sách/chi tiết/tìm kiếm/lọc sản phẩm, giỏ hàng, đăng nhập theo vai trò, đơn hàng, mã giảm giá, đánh giá sau mua và giao diện Admin.
