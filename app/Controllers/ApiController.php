@@ -63,6 +63,7 @@ final class ApiController
             }
             session_regenerate_id(true);
             $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
+            unset($_SESSION["cart"]);
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
             respond(["user" => publicUser($a)]);
         }
@@ -70,13 +71,34 @@ final class ApiController
         // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
             unset($_SESSION["user_id"]);
+            (new \App\Models\CartModel())->clearSession();
             session_regenerate_id(true);
             $_SESSION["csrf"] = bin2hex(random_bytes(24));
             respond(["ok" => true]);
         }
 
-        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
+        // [T04] Phụ trách theo phân công: Tuấn Kiệt | Giỏ khách lưu session, giỏ tài khoản lưu MySQL.
         if ($path === "/api/cart") {
+            $cart = new \App\Models\CartModel();
+            if (!$u) {
+                if ($method === "GET") {
+                    respond(["items" => $cart->sessionItems()]);
+                }
+                if ($method === "PUT") {
+                    $items = $body["items"] ?? null;
+                    if (
+                        !is_array($items) ||
+                        !array_is_list($items) ||
+                        count($items) > 100
+                    ) {
+                        fail("Giỏ hàng không hợp lệ.");
+                    }
+                    $rows = $items ? pricedItems($db, $body)["rows"] : [];
+                    $cart->replaceSessionItems($rows);
+                    respond(["ok" => true]);
+                }
+                fail("Phương thức giỏ hàng không được hỗ trợ.", 405);
+            }
             $a = authenticated($u);
             $uid = (int) $a["id_nguoi_dung"];
             if ($method === "GET") {
