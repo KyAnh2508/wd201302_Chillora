@@ -38,6 +38,36 @@ let products = [],
   routeVersion = 0;
 const app = $("#app"),
   dialog = $("#dialog");
+// [GD2-32,33,35] Phụ trách: Kỳ Anh | Các view dùng chung trạng thái tải/lỗi và tiêu đề, nhận dữ liệu qua api().
+function showView(html, title) {
+  app.innerHTML = html;
+  app.setAttribute("aria-busy", "false");
+  document.title = `${title} — Chillora`;
+}
+function loadingView() {
+  app.setAttribute("aria-busy", "true");
+  app.innerHTML =
+    '<div class="container page view-state" role="status">Đang tải nội dung…</div>';
+}
+function errorView(message) {
+  showView(
+    `<div class="container page view-state" role="alert"><h1>Chưa thể hiển thị</h1><p>${esc(message)}</p><div class="actions"><button class="btn" data-act="reload-view">Thử lại</button><a class="btn secondary" href="#shop">Về cửa hàng</a></div></div>`,
+    "Chưa thể hiển thị",
+  );
+}
+// Ảnh lỗi được thay ở lớp View; không thay đường dẫn đã lưu trong DB.
+document.addEventListener(
+  "error",
+  (event) => {
+    const img = event.target;
+    if (
+      img instanceof HTMLImageElement &&
+      !img.src.endsWith("/assets/placeholder.svg")
+    )
+      img.src = "assets/placeholder.svg";
+  },
+  true,
+);
 function read(k, f) {
   try {
     return JSON.parse(localStorage.getItem(k)) || f;
@@ -93,9 +123,11 @@ function cats() {
 }
 // [T08] Phụ trách: Kỳ Anh | Trang chủ dùng products/categories đã tải bởi loadCatalog().
 function home() {
+  app.setAttribute("aria-busy", "false");
+  document.title = "Chillora — Chơi cùng nhau";
   app.innerHTML = `<section class="hero"><div class="hero-copy"><div class="eyebrow">The art of playing together</div><h1>More than a game.<br><em>It's time together.</em></h1><p>Khám phá những trò chơi dành cho chiến thuật, tiếng cười và những khoảnh khắc quây quần bên nhau.</p><div class="actions"><a href="#shop" class="btn">Khám phá cửa hàng ↗</a><a class="btn secondary" href="#about">Câu chuyện của chúng tôi</a></div></div><div class="hero-image" role="img" aria-label="Board game Catan trên bàn gỗ"></div></section><div class="container"><section class="section compact"><div class="section-head"><div><div class="eyebrow">Find your kind of play</div><h2>Chọn cách bạn chơi.</h2></div><a class="link" href="#shop">Tất cả danh mục ↗</a></div><div class="category-grid">${cats()}</div></section><section class="section compact"><div class="section-head"><div><div class="eyebrow">The Chillora selection</div><h2>Trò chơi nổi bật</h2><p>Những lựa chọn đáng để mang về bàn chơi của bạn.</p></div><a class="link" href="#shop">Xem tất cả ↗</a></div>${grid(products.slice(0, 5))}</section><section class="section"><div class="story"><div class="story-image"></div><div class="story-copy"><div class="eyebrow">New on the table</div><h2>Cuộc vui mới<br>đang chờ bạn.</h2><p>Tìm một trò chơi mới cho buổi gặp gỡ tiếp theo.</p><a href="#shop?new=1" class="btn secondary">Khám phá sản phẩm mới ↗</a></div></div></section><div class="services"><div><span class="service-icon">◇</span><b>Trò chơi chọn lọc</b><span>Đa dạng thể loại</span></div><div><span class="service-icon">▣</span><b>Chọn game hợp gu</b><span>Theo người chơi và thời gian</span></div><div><span class="service-icon">✓</span><b>Ưu đãi đúng lượt</b><span>Áp mã ngay khi đặt hàng</span></div><div><span class="service-icon">♡</span><b>Chơi cùng nhau</b><span>Niềm vui cho mọi bàn chơi</span></div></div><div style="height:36px"></div></div>`;
 }
-// [T07,T11] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
+// [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
 async function shop(params) {
   const q = params.get("q") || "",
     cat = params.get("category") || "",
@@ -417,9 +449,26 @@ function add(id, n = 1) {
 // [GD1-USER] Phụ trách: Kỳ Anh | Hash URL chọn view; routeVersion ngăn phản hồi cũ ghi đè trang vừa chuyển.
 function route() {
   routeVersion++;
+  app.setAttribute("aria-busy", "false");
+  document.title = "Chillora — Chơi cùng nhau";
   closeDialog();
   const [path, q = ""] = (location.hash.slice(1) || "home").split("?"),
     params = new URLSearchParams(q);
+  const menu =
+    path === "home"
+      ? "#home"
+      : path === "about"
+        ? "#about"
+        : path === "shop" && params.has("new")
+          ? "#shop?new=1"
+          : path === "shop" || path.startsWith("product/")
+            ? "#shop"
+            : "";
+  document.querySelectorAll(".header nav a").forEach((link) => {
+    if (link.getAttribute("href") === menu)
+      link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   if (path === "home") home();
   else if (path === "shop") shop(params);
   else if (path.startsWith("product/")) detail(path.split("/")[1]);
@@ -470,6 +519,7 @@ document.addEventListener("click", async (e) => {
   const a = b.dataset.act,
     id = Number(b.dataset.id);
   try {
+    if (a === "reload-view") location.reload();
     if (a === "add") add(id);
     if (a === "detail-add") add(id, Number($("#detailQty").textContent));
     if (a === "detail-plus")
@@ -541,13 +591,14 @@ $("#searchBtn").onclick = () => {
 };
 window.addEventListener("hashchange", route);
 (async () => {
+  loadingView();
   try {
     await loadCatalog();
     user = (await api("/me")).user;
     if (user) await restoreCart();
     route();
   } catch (e) {
-    app.innerHTML = `<div class="container page empty">${esc(e.message)}. Kiểm tra Apache và MySQL trong XAMPP.</div>`;
+    errorView("Chưa tải được cửa hàng. Vui lòng thử lại sau.");
   }
 })();
 // Refresh identity when returning from another tab, without mixing account carts.
