@@ -1,5 +1,5 @@
 <?php
-// [GD1-DB] Phụ trách: Kỳ Anh | Tạo schema và seed tối thiểu cho DB cấu hình; bộ demo đủ đơn/đánh giá ở db.json.
+// [GD1-DB] Phụ trách: Kỳ Anh | Tạo schema và seed 50 sản phẩm cho DB cấu hình; bộ demo đủ đơn/đánh giá ở db.json.
 if (PHP_SAPI !== "cli") {
     http_response_code(404);
     exit();
@@ -27,89 +27,9 @@ $pdo->exec(
 );
 $pdo->exec("USE `$databaseName`");
 $pdo->exec(file_get_contents(__DIR__ . "/schema.sql"));
+$catalog = App\Support\DemoCatalog::seed($pdo);
 $pdo->beginTransaction();
 try {
-    if (!(int) $pdo->query("SELECT COUNT(*) FROM danh_muc")->fetchColumn()) {
-        $q = $pdo->prepare("INSERT INTO danh_muc(ten_danh_muc) VALUES(?)");
-        foreach (
-            [
-                "Chiến thuật",
-                "Thẻ bài",
-                "Hội nhóm",
-                "Gia đình",
-                "Hợp tác",
-                "Bản mở rộng",
-            ]
-            as $name
-        ) {
-            $q->execute([$name]);
-        }
-        $q = $pdo->prepare(
-            "INSERT INTO san_pham(id_danh_muc,ten_san_pham,gia_ban,so_nguoi_min,so_nguoi_max,thoi_gian_phut,do_tuoi_min,mo_ta,anh_dai_dien) VALUES(?,?,?,?,?,?,?,?,?)",
-        );
-        foreach (
-            [
-                [
-                    1,
-                    "CATAN",
-                    850000,
-                    3,
-                    4,
-                    60,
-                    10,
-                    "Xây dựng khu định cư, trao đổi tài nguyên và mở rộng vùng đất của bạn.",
-                    "assets/catan.webp",
-                ],
-                [
-                    4,
-                    "Ticket to Ride",
-                    950000,
-                    2,
-                    5,
-                    45,
-                    8,
-                    "Thu thập thẻ tàu, kết nối các thành phố và xây dựng tuyến đường dài nhất.",
-                    "assets/ticket.webp",
-                ],
-                [
-                    3,
-                    "Dixit",
-                    690000,
-                    3,
-                    6,
-                    30,
-                    8,
-                    "Khám phá thế giới hình ảnh và kể những câu chuyện đầy trí tưởng tượng.",
-                    "assets/dixit.webp",
-                ],
-                [
-                    2,
-                    "Codenames",
-                    450000,
-                    2,
-                    8,
-                    15,
-                    10,
-                    "Dùng manh mối thông minh để giúp đội của bạn tìm ra các mật danh.",
-                    "assets/codenames.webp",
-                ],
-                [
-                    5,
-                    "Pandemic",
-                    890000,
-                    2,
-                    4,
-                    45,
-                    8,
-                    "Cùng đồng đội ngăn chặn dịch bệnh và giải cứu thế giới.",
-                    "assets/pandemic.webp",
-                ],
-            ]
-            as $p
-        ) {
-            $q->execute($p);
-        }
-    }
     $q = $pdo->prepare("SELECT id_nguoi_dung FROM nguoi_dung WHERE email=?");
     $q->execute(["admin@chillora.local"]);
     if (!$q->fetchColumn()) {
@@ -146,7 +66,7 @@ try {
         100,
     ]);
     $pdo->commit();
-    echo "Chillora MySQL ready: 8 tables, original products, admin account and 2 coupon codes.\n";
+    echo "Chillora MySQL ready: 8 tables, {$catalog['total']} products, admin account and 2 coupon codes.\n";
 } catch (Throwable $e) {
     $pdo->rollBack();
     throw $e;

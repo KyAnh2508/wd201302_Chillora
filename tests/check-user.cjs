@@ -28,7 +28,7 @@ async function shot(page, name) {
   assert.notEqual(await page.locator('#filter-category').inputValue(),'');
   await page.goto(base+'/#shop');await page.waitForFunction(()=>document.querySelector('#filter-category')?.value==='');
   await page.locator('#filter-q').fill(name);await page.locator('#filters button[type="submit"]').click();
-  await page.waitForFunction(()=>document.querySelectorAll('.product').length===1);
+  await page.waitForFunction(query => document.querySelector('#filter-q')?.value === query && document.querySelector('#app')?.getAttribute('aria-busy') === 'false' && document.querySelectorAll('.product').length > 0 && [...document.querySelectorAll('.product-name')].every(node => node.textContent.toLowerCase().includes(query.toLowerCase())), name);
   await page.locator('#sort').selectOption('high');await page.locator('#sort option[value="high"]:checked').waitFor({state:'attached'});
   await page.locator('#filter-q').fill('QA-no-match-987654321');await page.locator('#filters button[type="submit"]').click();
   await page.getByText('Không tìm thấy sản phẩm phù hợp.',{exact:true}).waitFor();

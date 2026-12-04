@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-label="Ảnh minh họa Cascadia">
+<defs><pattern id="p" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M0 34L34 0M17 34L34 17M0 17L17 0" stroke="#9ad6ed" stroke-opacity=".12" stroke-width="2"/></pattern></defs>
+<rect width="480" height="360" rx="10" fill="#f6f3ed"/><ellipse cx="240" cy="329" rx="164" ry="12" fill="#000" opacity=".09"/>
+<rect x="88" y="24" width="310" height="306" rx="12" fill="#244c64"/><rect x="88" y="24" width="310" height="306" rx="12" fill="url(#p)"/>
+<path d="M88 36Q88 24 100 24H114V330H100Q88 330 88 318Z" fill="#000" opacity=".17"/>
+<text x="110" y="52" fill="#9ad6ed" font-family="Arial,sans-serif" font-size="11" font-weight="700" letter-spacing="2">CHILLORA / DEMO</text>
+<rect x="110" y="71" width="192" height="25" rx="12" fill="#9ad6ed"/><text x="123" y="88" fill="#244c64" font-family="Arial,sans-serif" font-size="11" font-weight="700">GIA ĐÌNH</text>
+<g transform="translate(280 112) rotate(-12 32 32)"><rect width="64" height="64" rx="13" fill="#9ad6ed"/><g fill="#244c64"><circle cx="18" cy="18" r="5"/><circle cx="46" cy="18" r="5"/><circle cx="32" cy="32" r="5"/><circle cx="18" cy="46" r="5"/><circle cx="46" cy="46" r="5"/></g></g>
+<text x="110" y="205" fill="#fff8eb" font-family="Arial,sans-serif" font-size="22" font-weight="700"><tspan x="110" dy="0">CASCADIA</tspan></text>
+<path d="M110 296H375" stroke="#9ad6ed" stroke-opacity=".4"/><text x="110" y="315" fill="#9ad6ed" font-family="Arial,sans-serif" font-size="11">1–4 NGƯỜI · 45 PHÚT · MINH HỌA</text></svg>

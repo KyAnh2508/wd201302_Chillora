@@ -11,6 +11,7 @@ Bật Apache/MySQL, tạo `app/config.php` theo `app/config.example.php`, chạy
 - [Hướng dẫn code, vị trí file và luồng dữ liệu](docs/HUONG-DAN-CODE.md)
 - [Phân công bản chính ba người](docs/PHAN-CONG.md)
 - [Kết quả ba nhiệm vụ và phần còn lại](docs/BAO-CAO-3-NHIEM-VU.md)
+- [Bộ 50 sản phẩm và cách bổ sung dữ liệu](docs/DU-LIEU-50-SAN-PHAM.md)
 - [Dữ liệu mẫu db.json](database/db.json) — nhập riêng bằng `php database/import-json.php`; DB demo không thay DB web đang dùng.
 
 User/Admin đã tách layout PHP dùng chung; nội dung tương tác lấy JSON qua API. Product đã có Model/Controller riêng; các nghiệp vụ khác còn dùng ApiController và helper PDO. Các hạng mục tách Model còn lại và upload file ảnh tiếp tục theo phân công.
