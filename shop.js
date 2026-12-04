@@ -136,17 +136,19 @@ async function shop(params) {
     sort = params.get("sort") || (params.has("new") ? "new" : "default"),
     fav = params.has("wish");
   const version = routeVersion;
+  loadingView();
   let list;
   try {
     list = (await api("/products?" + params.toString())).products;
     if (version !== routeVersion) return;
     if (fav) list = list.filter((p) => wish.includes(p.id));
   } catch (e) {
-    if (version === routeVersion)
-      app.innerHTML = `<div class="container page empty">${esc(e.message)}</div>`;
+    if (version === routeVersion) errorView(e.message);
     return;
   }
-  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label>Tìm kiếm</label><input name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label>Danh mục</label><select name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === c.id ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label>Số người chơi</label><select name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label>Thời gian tối đa</label><select name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p>${list.length} sản phẩm</p><select id="sort" aria-label="Sắp xếp">${[
+  app.setAttribute("aria-busy", "false");
+  document.title = `${fav ? "Yêu thích" : params.has("new") ? "Sản phẩm mới" : "Cửa hàng"} — Chillora`;
+  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label for="filter-q">Tìm kiếm</label><input id="filter-q" name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label for="filter-category">Danh mục</label><select id="filter-category" name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === String(c.id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label for="filter-players">Số người chơi</label><select id="filter-players" name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label for="filter-duration">Thời gian tối đa</label><select id="filter-duration" name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p role="status">${list.length} sản phẩm</p><select id="sort" aria-label="Sắp xếp">${[
     ["default", "Mặc định"],
     ["new", "Mới nhất"],
     ["low", "Giá thấp đến cao"],
@@ -167,7 +169,7 @@ async function shop(params) {
   };
 }
 
-// [T06,T09] Phụ trách: Kỳ Anh | /products/{id} -> ProductController::show -> ProductModel::find -> chi tiết trong #app.
+// [GD2-33] Phụ trách: Kỳ Anh | /products/{id} -> ProductController::show -> ProductModel::find -> chi tiết trong #app.
 async function detail(id) {
   const version = routeVersion;
   loadingView();
