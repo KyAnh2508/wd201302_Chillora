@@ -66,8 +66,11 @@ function login() {
         await api("/login", "POST", Object.fromEntries(new FormData(e.target)))
       ).user;
       if (user.role !== "admin") {
-        await api("/logout", "POST", {});
-        user = null;
+        try {
+          await api("/logout", "POST", {});
+        } finally {
+          resetAdminState();
+        }
         throw Error("Tài khoản không có quyền quản trị");
       }
       await refresh();
@@ -76,6 +79,17 @@ function login() {
       $("#formError").textContent = err.message;
     }
   };
+}
+function resetAdminState() {
+  user = null;
+  data = {
+    products: [],
+    categories: [],
+    orders: [],
+    customers: [],
+    coupons: [],
+  };
+  tab = "dashboard";
 }
 async function refresh() {
   data = await api("/admin/data");
@@ -419,7 +433,7 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "logout") {
       await api("/logout", "POST", {});
-      user = null;
+      resetAdminState();
       login();
     }
     if (a === "new-product") productForm();
@@ -484,7 +498,7 @@ document.addEventListener("visibilitychange", async () => {
   try {
     const current = (await api("/me")).user;
     if (current?.role !== "admin") {
-      user = null;
+      resetAdminState();
       login();
     } else user = current;
   } catch (e) {
