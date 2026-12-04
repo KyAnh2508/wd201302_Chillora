@@ -349,26 +349,35 @@ function status(s) {
   return `<span class="status ${s === "Đã hủy" ? "cancel" : s === "Chờ xác nhận" ? "pending" : ""}">${esc(s)}</span>`;
 }
 
+// [GD3-39] Phụ trách: Kỳ Anh | /my-orders chỉ trả đơn của tài khoản hiện tại; View tìm/lọc trên dữ liệu đã được cấp quyền.
+function myOrderCard(order) {
+  return `<article class="account-order"><div class="order-row"><div><b>${esc(order.code)}</b><p>${esc(order.created.replace("T", " "))}</p></div>${status(order.status)}<strong>${money(order.total)}</strong></div>
+    ${order.items.map((item) => `<div class="order-row"><div class="order-item-name"><img src="${safeImg(item.image)}" alt="${esc(item.name)}"><div><strong>${esc(item.name)}</strong><p>${money(item.price)} × ${item.qty} = ${money(item.price * item.qty)}</p></div></div>${order.status === "Hoàn tất" ? `<button class="btn small secondary" data-act="review" data-order="${order.id}" data-id="${item.product_id}">${item.review ? "Sửa đánh giá" : "Đánh giá"}</button>` : ""}</div>`).join("")}
+    <details><summary>Thông tin đơn hàng</summary><div class="order-contact"><p><b>Người đặt:</b> ${esc(order.name)}<br><b>Email:</b> ${esc(order.email)}<br><b>Số điện thoại:</b> ${esc(order.phone)}</p>
+    ${order.note ? `<p class="order-note">Ghi chú: ${esc(order.note)}</p>` : ""}<p>Tiền hàng: ${money(order.total + order.discount)}${order.coupon ? `<br>Mã ${esc(order.coupon)} · Giảm ${money(order.discount)}` : ""}<br><b>Tổng tiền: ${money(order.total)}</b></p></div></details></article>`;
+}
 async function account() {
-  if (!user) {
-    auth(false);
-    return;
-  }
-  const v = routeVersion;
-  app.innerHTML = `<div class="container page"><h1>Xin chào, ${esc(user.name)}.</h1><div class="panel"><div class="section-head"><h2>Đơn hàng của tôi</h2><button class="btn secondary" data-act="logout">Đăng xuất</button></div>${user.role === "admin" ? '<p><a href="admin.html" class="btn">Trang quản trị</a></p>' : ""}<div id="myOrders">Đang tải...</div></div></div>`;
+  if (!user) {auth(false); return;}
+  const version = routeVersion, owner = user.id;
+  showView(`<div class="container page"><h1>Xin chào, ${esc(user.name)}.</h1><div class="panel"><div class="section-head"><h2>Đơn hàng của tôi</h2><button class="btn secondary" data-act="logout">Đăng xuất</button></div>${user.role === "admin" ? '<p><a href="admin.php" class="btn">Trang quản trị</a></p>' : ""}<div id="myOrders" aria-busy="true"><p role="status">Đang tải đơn hàng…</p></div></div></div>`, "Đơn hàng của tôi");
   try {
-    const r = await api("/my-orders");
-    if (v !== routeVersion || !$("#myOrders")) return;
-    $("#myOrders").innerHTML = r.orders.length
-      ? r.orders
-          .map(
-            (o) =>
-              `<article class="account-order"><div class="order-row"><div><b>${esc(o.code)}</b><p>${esc(o.created.replace("T", " "))}</p></div>${status(o.status)}<strong>${money(o.total)}</strong></div>${o.items.map((i) => `<div class="order-row"><div class="order-item-name"><img src="${safeImg(i.image)}" alt="${esc(i.name)}"><div><strong>${esc(i.name)}</strong><p>${money(i.price)} × ${i.qty}</p></div></div>${o.status === "Hoàn tất" ? `<button class="btn small secondary" data-act="review" data-order="${o.id}" data-id="${i.product_id}">${i.review ? "Sửa đánh giá" : "Đánh giá"}</button>` : ""}</div>`).join("")}${o.coupon ? `<p class="product-meta">Mã ${esc(o.coupon)} · Đã giảm ${money(o.discount)}</p>` : ""}${o.note ? `<p class="product-meta">Ghi chú: ${esc(o.note)}</p>` : ""}</article>`,
-          )
-          .join("")
-      : "<p>Bạn chưa có đơn hàng nào.</p>";
-  } catch (e) {
-    if ($("#myOrders")) $("#myOrders").textContent = e.message;
+    const result = await api("/my-orders");
+    if (version !== routeVersion || user?.id !== owner || !$("#myOrders")) return;
+    const box = $("#myOrders");
+    box.setAttribute("aria-busy", "false");
+    if (!result.orders.length) {box.innerHTML = '<div class="empty"><p>Bạn chưa có đơn hàng nào.</p><a class="btn" href="#shop">Khám phá trò chơi</a></div>'; return;}
+    box.innerHTML = `<div class="toolbar"><input id="myOrderSearch" aria-label="Tìm đơn hàng của tôi" placeholder="Tìm mã đơn hoặc tên sản phẩm"><select id="myOrderStatus" aria-label="Trạng thái đơn của tôi"><option value="">Tất cả trạng thái</option>${["Chờ xác nhận","Đã xác nhận","Hoàn tất","Đã hủy"].map((name) => `<option>${name}</option>`).join("")}</select></div><p id="myOrderCount" role="status"></p><div id="myOrderList"></div>`;
+    const paint = () => {
+      const query = $("#myOrderSearch").value.trim().toLowerCase(), selected = $("#myOrderStatus").value;
+      const matches = result.orders.filter((order) => (!selected || order.status === selected) && `${order.code} ${order.items.map((item) => item.name).join(" ")}`.toLowerCase().includes(query));
+      $("#myOrderCount").textContent = `${matches.length} đơn hàng`;
+      $("#myOrderList").innerHTML = matches.length ? matches.map(myOrderCard).join("") : '<p class="empty">Không có đơn phù hợp.</p>';
+    };
+    $("#myOrderSearch").oninput = paint; $("#myOrderStatus").onchange = paint; paint();
+  } catch (error) {
+    if (version !== routeVersion || user?.id !== owner || !$("#myOrders")) return;
+    $("#myOrders").setAttribute("aria-busy", "false");
+    $("#myOrders").innerHTML = `<div role="alert"><p>${esc(error.message)}</p><button class="btn secondary" data-act="retry-orders">Thử lại</button></div>`;
   }
 }
 // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Form đăng ký/đăng nhập gọi API, nhận user và khôi phục giỏ theo tài khoản.
@@ -547,6 +556,7 @@ document.addEventListener("click", async (e) => {
   if (cartAction) b.disabled = true;
   try {
     if (a === "reload-view") location.reload();
+    if (a === "retry-orders") await account();
     if (a === "add") await add(id);
     if (a === "detail-add") await add(id, Number($("#detailQty").textContent));
     if (a === "detail-plus")

@@ -12,3 +12,6 @@
 .view-state{min-height:220px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:16px}.view-state h1{font-size:clamp(28px,4vw,42px);margin:0}.view-state p{margin:0;overflow-wrap:anywhere}.header nav a[aria-current="page"]{color:var(--accent);text-decoration:underline;text-underline-offset:6px}.admin-login.view-state{align-items:center}.view-state .actions{flex-wrap:wrap}
 /* [GD2-34] Phụ trách: Kỳ Anh | Menu và bảng Admin cuộn trong vùng riêng, không kéo rộng cả trang trên điện thoại. */
 .sidebar{min-width:0}@media(max-width:760px){.admin-shell{grid-template-columns:minmax(0,1fr)}.sidebar nav button{flex-shrink:0}.admin-content .section-head{flex-wrap:wrap;align-items:center}.admin-content .toolbar{flex-wrap:wrap}}
+
+/* [GD3-39] Phụ trách: Kỳ Anh | Chi tiết và bộ lọc lịch sử đơn. */
+.order-contact{padding-top:14px}.order-note{white-space:pre-wrap;overflow-wrap:anywhere}.account-order summary{cursor:pointer;color:var(--accent);padding:10px 0}#myOrderSearch{max-width:390px}#myOrderStatus{max-width:220px}@media(max-width:760px){#myOrders .toolbar{flex-wrap:wrap}#myOrderSearch,#myOrderStatus{max-width:none}.account-order>.order-row{gap:12px}}
