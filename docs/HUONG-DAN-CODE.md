@@ -42,7 +42,9 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `app/Core/BaseController.php` | Ghép page vào layout PHP, escape HTML | ShopController, AdminController |
 | `app/Models/ProductModel.php` | SQL sản phẩm: danh sách, chi tiết, tìm kiếm, lọc | san_pham + danh_muc → ProductController |
 | `app/Models/CategoryModel.php` | SQL danh mục và ánh xạ ảnh minh họa | danh_muc → ProductController/API |
+| `app/Models/ReviewModel.php` | Đọc đánh giá công khai, kiểm tra đơn/sản phẩm đã mua, lưu/sửa đánh giá | danh_gia + don_hang → ReviewController |
 | `app/Controllers/ProductController.php` | Nhận bộ lọc/ID, gọi Model | ApiController → JSON sản phẩm |
+| `app/Controllers/ReviewController.php` | Đọc điểm trung bình; chỉ chủ đơn hoàn tất được tạo/sửa đánh giá | ApiController → ReviewModel |
 | `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | Models, api_helpers, PDO |
 | `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá, mã giảm, trình bày đơn | ApiController và MySQL |
 | `app/Views/shop/layouts/main.php` | Khung trang User | head → header → page → footer → dialogs |
@@ -55,7 +57,7 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `style.css`, `assets/` | Kiểu dáng, ảnh sản phẩm, logo | Các layout và JS view |
 | `tai-lieu-so-do/` | ERD/use case trước đó | Tài liệu thiết kế, không phải mã thực thi |
 
-Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. SQL của phần Product công khai đã tách vào Model; các nghiệp vụ còn lại vẫn tập trung trong ApiController và helper để giữ hành vi đang chạy.
+Đây là MVC kết hợp PHP và JavaScript: PHP dựng khung layout; JavaScript dựng nội dung động từ JSON. Hiện không phải toàn bộ HTML sản phẩm đều render bằng PHP. Product công khai và đánh giá đã tách Model/Controller; các nghiệp vụ khác vẫn tập trung trong ApiController và helper để giữ hành vi đang chạy.
 
 ## 4. Ví dụ cụ thể: đưa Product từ DB lên view sản phẩm
 
@@ -214,7 +216,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 | GET/PUT `/cart` | restoreCart, saveServerCart | Giỏ theo tài khoản |
 | POST `/coupons/check`; POST `/orders` | giỏ, checkout | Tính mã, chốt đơn từ giá MySQL |
 | GET `/my-orders`; POST `/track` | account, track | Chỉ đơn của tài khoản |
-| GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đánh giá sau mua |
+| GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đọc đánh giá; chủ đơn hoàn tất tạo/sửa đánh giá sản phẩm đã mua |
 | GET `/admin/data` | admin refresh | Dữ liệu các tab Admin |
 | POST/PUT `/admin/products`; DELETE `/admin/products/{id}` | form/bảng Product | Thêm/sửa/ẩn, hiện chưa upload file |
 | POST/PUT `/admin/categories`; DELETE `/admin/categories/{id}` | form/bảng Category | Thêm/sửa/xóa danh mục trống |
