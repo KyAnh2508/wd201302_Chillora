@@ -67,10 +67,8 @@ try {
         }
     }
     $u = isset($_SESSION["user_id"])
-        ? one(
-            $db,
-            "SELECT * FROM nguoi_dung WHERE id_nguoi_dung=? AND trang_thai='hoat_dong'",
-            [(int) $_SESSION["user_id"]],
+        ? (new App\Models\UserModel($db))->findActiveById(
+            (int) $_SESSION["user_id"],
         )
         : null;
     if (!$u) {

@@ -27,20 +27,20 @@ final class ApiController
             respond((new ProductController($db))->show((int) $m[1]));
         }
         if ($path === "/api/me" && $method === "GET") {
-            respond(["user" => publicUser($u)]);
+            respond((new UserController($db))->current($u));
         }
 
-        // [T13,T18] Phụ trách theo phân công: Tuấn Kiệt | Đăng ký/đăng nhập; liên kết nguoi_dung và phiên PHP.
+        // [T13,T18] Đăng ký tạo tài khoản; đăng nhập xác thực qua UserController.
         if (
             in_array($path, ["/api/register", "/api/login"], true) &&
             $method === "POST"
         ) {
-            $email = strtolower(text($body, "email", 254));
-            $pw = text($body, "password", 128);
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                fail("Email không hợp lệ.");
-            }
             if ($path === "/api/register") {
+                $email = strtolower(text($body, "email", 254));
+                $pw = text($body, "password", 128);
+                if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    fail("Email không hợp lệ.");
+                }
                 if (strlen($pw) < 8) {
                     fail("Mật khẩu cần ít nhất 8 ký tự.");
                 }
@@ -54,25 +54,12 @@ final class ApiController
                     ],
                 );
             }
-            $a = one($db, "SELECT * FROM nguoi_dung WHERE email=?", [$email]);
-            if (!$a || !password_verify($pw, $a["mat_khau_hash"])) {
-                fail("Email hoặc mật khẩu không đúng.", 401);
-            }
-            if ($a["trang_thai"] !== "hoat_dong") {
-                fail("Tài khoản đã bị khóa.", 403);
-            }
-            session_regenerate_id(true);
-            $_SESSION["user_id"] = (int) $a["id_nguoi_dung"];
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["user" => publicUser($a)]);
+            respond((new UserController($db))->login($body));
         }
 
         // [T19] Phụ trách theo phân công: Tuấn Kiệt | Xóa phiên đăng nhập; shop.js và admin.js gọi route này.
         if ($path === "/api/logout" && $method === "POST") {
-            unset($_SESSION["user_id"]);
-            session_regenerate_id(true);
-            $_SESSION["csrf"] = bin2hex(random_bytes(24));
-            respond(["ok" => true]);
+            respond((new UserController($db))->logout());
         }
 
         // [T04] Phụ trách theo phân công: Tuấn Kiệt | Đọc/ghi giỏ MySQL theo người đăng nhập.
