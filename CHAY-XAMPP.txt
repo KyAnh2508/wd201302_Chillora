@@ -1,0 +1,28 @@
+CHILLORA — CHẠY TRÊN XAMPP
+
+1. Giải nén thư mục Chillora vào htdocs của XAMPP.
+2. Bật Apache và MySQL trong XAMPP.
+3. Chép app/config.example.php thành app/config.php; điền user/password MySQL của máy.
+   Giữ tên CSDL riêng cho dự án. Không đưa config.php lên Git.
+4. Mở Terminal tại Chillora, chạy PHP của XAMPP:
+   macOS: /Applications/XAMPP/xamppfiles/bin/php database/setup.php
+   Windows: C:\xampp\php\php.exe database\setup.php
+5. Kiểm tra: php tools/check-environment.php (thay php bằng đường dẫn ở bước 4).
+6. Mở http://localhost/Chillora/ và http://localhost/Chillora/admin.php.
+   Nếu đổi tên thư mục hoặc cổng Apache, sửa URL tương ứng.
+7. Admin demo: admin@chillora.local / Chillora@2026.
+   setup.php giữ dữ liệu/tài khoản đã có, không đặt lại mật khẩu cũ.
+
+Dữ liệu đầy đủ để thử: database/db.json là dữ liệu giả, không phải file DB web tự ghi.
+php database/import-json.php tạo CSDL demo riêng; không đổi CSDL web tự động.
+Muốn dùng bản demo, đổi dbname trong app/config.php sang CSDL demo vừa tạo.
+
+Nếu gặp lỗi:
+- Không mở được localhost: kiểm tra Apache và cổng trong XAMPP.
+- Không kết nối DB: kiểm tra MySQL và config.php; xem check-environment.php.
+- Đường dẫn .html hoặc /admin không chạy: bật mod_rewrite/AllowOverride cho htdocs,
+  hoặc dùng trực tiếp index.php, admin.php.
+- Ảnh upload cần assets/uploads ghi được; không đổi cả dự án thành quyền 777.
+
+Hướng dẫn code: docs/HUONG-DAN-CODE.md. Từng tính năng: docs/features/.
+Bản ZIP không có .git, cấu hình máy, ảnh upload cá nhân, backup hoặc sơ đồ.
