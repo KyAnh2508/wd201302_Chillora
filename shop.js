@@ -513,13 +513,24 @@ document.addEventListener("click", async (e) => {
     }
     if (a === "review") await reviewForm(Number(b.dataset.order), id);
     if (a === "logout") {
-      await saveServerCart();
+      let cartSyncError = null;
+      try {
+        await saveServerCart();
+      } catch (err) {
+        cartSyncError = err;
+      }
       await api("/logout", "POST", {});
       user = null;
       cart = {};
+      nextRoute = "";
       localStorage.setItem("chillora_cart_owner", "0");
       store();
       account();
+      toast(
+        cartSyncError
+          ? `Đã đăng xuất, nhưng giỏ hàng chưa đồng bộ: ${cartSyncError.message}`
+          : "Đã đăng xuất.",
+      );
     }
   } catch (err) {
     toast(err.message);
