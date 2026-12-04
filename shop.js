@@ -170,20 +170,22 @@ async function shop(params) {
 // [T06,T09] Phụ trách: Kỳ Anh | /products/{id} -> ProductController::show -> ProductModel::find -> chi tiết trong #app.
 async function detail(id) {
   const version = routeVersion;
+  loadingView();
   let p;
   try {
     p = (await api("/products/" + id)).product;
     if (version !== routeVersion) return;
   } catch (e) {
     if (version !== routeVersion) return;
-    app.innerHTML = `<div class="container page empty">${esc(e.message)}</div>`;
+    errorView(e.message);
     return;
   }
   if (!p) {
-    app.innerHTML =
-      '<div class="container page empty">Không tìm thấy sản phẩm.</div>';
+    errorView("Không tìm thấy sản phẩm.");
     return;
   }
+  app.setAttribute("aria-busy", "false");
+  document.title = `${p.name} — Chillora`;
   app.innerHTML = `<div class="container page"><div class="crumb"><a href="#shop">Cửa hàng</a> / ${esc(p.name)}</div><div class="detail"><img class="detail-image" src="${safeImg(p.image)}" alt="${esc(p.name)}"><div><div class="eyebrow">${esc(p.category_name)}</div><h1>${esc(p.name)}</h1><div class="price">${money(p.price)}</div><p>${esc(p.description)}</p><div class="specs"><div><span>Số người chơi</span>${p.min_players}–${p.max_players} người</div><div><span>Thời gian</span>${p.minutes} phút</div><div><span>Độ tuổi</span>${p.age}+</div><div><span>Thể loại</span>${esc(p.category_name)}</div></div><div class="actions"><div class="qty"><button data-act="detail-minus" aria-label="Giảm số lượng">−</button><span id="detailQty">1</span><button data-act="detail-plus" data-id="${p.id}" aria-label="Tăng số lượng">+</button></div><button class="btn" data-act="detail-add" data-id="${p.id}">Thêm vào giỏ hàng</button><button class="btn secondary" data-act="wish" data-id="${p.id}" aria-label="Yêu thích">${wish.includes(p.id) ? "♥" : "♡"}</button></div><p class="product-meta" style="margin-top:18px">Thử mã CHILL10: giảm 10%, tối đa 100.000₫ cho đơn từ 300.000₫.</p></div></div><section class="section" id="reviewsPanel" data-product="${p.id}"><h2>Đánh giá từ người đã mua</h2><div id="reviewList">Đang tải đánh giá...</div></section><section class="section"><h2>Có thể bạn sẽ thích</h2>${grid(products.filter((x) => x.id !== p.id).slice(0, 5))}</section></div>`;
   loadReviews(p.id);
 }
@@ -196,7 +198,8 @@ async function loadReviews(id) {
     $("#reviewList").innerHTML =
       `<p>${r.reviews.length ? `${r.average}/5 · ${r.reviews.length} đánh giá` : "Chưa có đánh giá. Người đã mua có thể chia sẻ sau khi đơn hoàn tất."}</p>${r.reviews.map((v) => `<article class="customer-review"><div class="section-head"><strong>${esc(v.name)} <small class="verified">✓ Đã mua hàng</small></strong><span class="rating-stars" aria-label="${v.score} trên 5 sao">${"★".repeat(v.score)}${"☆".repeat(5 - v.score)}</span></div><p>${esc(v.content || "Người mua đã chấm sao sản phẩm.")}</p><small>${esc(v.created)}</small></article>`).join("")}`;
   } catch (e) {
-    if ($("#reviewList")) $("#reviewList").textContent = e.message;
+    if (+$("#reviewsPanel")?.dataset.product === +id)
+      $("#reviewList").textContent = e.message;
   }
 }
 
