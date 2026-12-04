@@ -18,10 +18,14 @@ async function api(path, method = "GET", data) {
     result = await response.json();
   } catch {
     throw Error(
-      "Máy chủ chưa phản hồi đúng. Hãy kiểm tra Apache/PHP trong XAMPP.",
+      "Chưa tải được dữ liệu. Vui lòng thử lại sau.",
     );
   }
   if (result.csrf) chilloraCsrf = result.csrf;
-  if (!response.ok) throw Error(result.error || "Không thể thực hiện yêu cầu.");
+  if (!response.ok) {
+    const error = Error(result.error || "Không thể thực hiện yêu cầu.");
+    error.status = response.status;
+    throw error;
+  }
   return result;
 }
