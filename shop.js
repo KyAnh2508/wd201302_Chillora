@@ -35,6 +35,7 @@ let products = [],
   couponCode = read("chillora_coupon", ""),
   discountAmount = 0,
   cartSyncTimer,
+  cartReady = false,
   routeVersion = 0;
 const app = $("#app"),
   dialog = $("#dialog");
@@ -47,7 +48,7 @@ function read(k, f) {
 }
 function store() {
   clearTimeout(cartSyncTimer);
-  if (user)
+  if (cartReady)
     cartSyncTimer = setTimeout(
       () => saveServerCart().catch((e) => toast(e.message)),
       250,
@@ -322,6 +323,7 @@ function auth(register) {
     const b = e.target.querySelector("button");
     b.disabled = true;
     try {
+      await saveServerCart();
       user = (
         await api(
           register ? "/register" : "/login",
@@ -445,20 +447,26 @@ async function loadCatalog() {
 }
 async function saveServerCart() {
   clearTimeout(cartSyncTimer);
-  if (user)
-    await api("/cart", "PUT", {
-      items: lines().map(({ id, qty }) => ({ id, qty })),
-    });
+  await api("/cart", "PUT", {
+    items: lines().map(({ id, qty }) => ({ id, qty })),
+  });
 }
 async function restoreCart() {
-  if (!user) return;
   const owner = read("chillora_cart_owner", 0),
-    guest = owner === 0 ? { ...cart } : {},
+    cachedGuest = owner === 0 ? { ...cart } : {},
     r = await api("/cart");
   cart = Object.fromEntries(r.items.map((i) => [i.id, i.qty]));
-  for (const [id, qty] of Object.entries(guest))
-    if (productBy(id)) cart[id] = Math.min(99, (cart[id] || 0) + qty);
-  localStorage.setItem("chillora_cart_owner", JSON.stringify(user.id));
+  if (user) {
+    localStorage.setItem("chillora_cart_owner", JSON.stringify(user.id));
+  } else {
+    if (!Object.keys(cart).length) {
+      cart = Object.fromEntries(
+        Object.entries(cachedGuest).filter(([id]) => productBy(id)),
+      );
+    }
+    localStorage.setItem("chillora_cart_owner", "0");
+  }
+  cartReady = true;
   store();
   await saveServerCart();
 }
@@ -544,7 +552,7 @@ window.addEventListener("hashchange", route);
   try {
     await loadCatalog();
     user = (await api("/me")).user;
-    if (user) await restoreCart();
+    await restoreCart();
     route();
   } catch (e) {
     app.innerHTML = `<div class="container page empty">${esc(e.message)}. Kiểm tra Apache và MySQL trong XAMPP.</div>`;
