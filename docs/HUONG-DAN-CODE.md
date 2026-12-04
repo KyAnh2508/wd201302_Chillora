@@ -211,7 +211,7 @@ Ghi rõ: **mã nhiệm vụ + phụ trách + làm gì + đầu gọi/đầu nh�
 |---|---|---|
 | GET `/catalog`, `/products`, `/products/{id}` | loadCatalog, shop, detail | Đọc sản phẩm/danh mục |
 | GET `/me`; POST `/register`, `/login`, `/logout` | shop/admin đăng nhập | Phiên PHP, vai trò |
-| GET/PUT `/cart` | restoreCart, saveServerCart | Giỏ theo tài khoản |
+| GET/PUT `/cart` | restoreCart, saveServerCart | Tăng/giảm, xóa; giỏ khách lưu PHP session, giỏ tài khoản lưu MySQL |
 | POST `/coupons/check`; POST `/orders` | giỏ, checkout | Tính mã, chốt đơn từ giá MySQL |
 | GET `/my-orders`; POST `/track` | account, track | Chỉ đơn của tài khoản |
 | GET `/reviews/{id}`; POST/PUT `/reviews` | detail, reviewForm | Đánh giá sau mua |
