@@ -17,7 +17,7 @@ final class AvailableCoupons
             $reason = '';
             $amount = 0;
             try {
-                $amount = \discount($db, $row['ma_code'], $subtotal, false, $userId)['amount'];
+                $amount = (new \App\Controllers\CouponController($db))->discount($row['ma_code'], $subtotal, false, $userId)['amount'];
             } catch (\ApiError $error) {
                 $reason = $error->getMessage();
             }

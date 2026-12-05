@@ -656,7 +656,7 @@ document.addEventListener("click", async (e) => {
           });
     }
     if (a === "close") closeDialog();
-    if (a === "auth-switch") auth(Boolean(id));
+    if (a === "auth-switch") auth(id === 1);
     if (a === "reload-wallet") loadWallet();
     if (a === "open-coupons") openCoupons();
     if (a === "retry-coupons") loadCouponOptions();

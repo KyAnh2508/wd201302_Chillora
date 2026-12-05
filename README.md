@@ -14,7 +14,7 @@ Bật Apache/MySQL, tạo `app/config.php` theo `app/config.example.php`, chạy
 - [Bộ 50 sản phẩm và cách bổ sung dữ liệu](docs/DU-LIEU-50-SAN-PHAM.md)
 - [Dữ liệu mẫu db.json](database/db.json) — nhập riêng bằng `php database/import-json.php`; DB demo không thay DB web đang dùng.
 
-User/Admin đã tách layout PHP dùng chung; nội dung tương tác lấy JSON qua API. Product đã có Model/Controller riêng; các nghiệp vụ khác còn dùng ApiController và helper PDO. Các hạng mục tách Model còn lại và upload file ảnh tiếp tục theo phân công.
+User/Admin đã tách layout PHP dùng chung; nội dung tương tác lấy JSON qua API. Product và Coupon đã có Model/Controller riêng; các nghiệp vụ khác còn dùng ApiController và helper PDO. Các hạng mục tách Model còn lại và upload file ảnh tiếp tục theo phân công.
 
 Cấu hình máy và backup hai người không đưa vào Git. Không có quản lý kho/vận chuyển hoặc thu tiền trực tuyến.
 

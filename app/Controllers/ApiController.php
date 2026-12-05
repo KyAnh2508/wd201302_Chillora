@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 namespace App\Controllers;
-use DateTimeImmutable;
 // [API-TICH-HOP] Phụ trách phối hợp: Kỳ Anh | Giữ các nghiệp vụ đang chạy; public Product đã tách Model/Controller.
 // Các nghiệp vụ khác vẫn dùng helper PDO trong Support/api_helpers.php; không coi là đã tách Model toàn bộ.
 final class ApiController
@@ -133,14 +132,7 @@ final class ApiController
             respond(\App\Support\AvailableCoupons::forCart($db, $priced['total'], $u ? (int) $u['id_nguoi_dung'] : null));
         }
         if ($path === "/api/coupons/check" && $method === "POST") {
-            $priced = pricedItems($db, $body);
-            $off = discount($db, text($body, "code", 50), $priced["total"]);
-            respond([
-                "code" => $off["code"],
-                "discount" => $off["amount"],
-                "subtotal" => $priced["total"],
-                "total" => $priced["total"] - $off["amount"],
-            ]);
+            respond((new CouponController($db))->quote($body, $u));
         }
 
         // [T05] Phụ trách theo phân công: Võ Dũng | Chốt đơn và chi tiết trong một transaction.
@@ -163,8 +155,7 @@ final class ApiController
                 [$a["id_nguoi_dung"]],
             );
             $priced = pricedItems($db, $body, true);
-            $off = discount(
-                $db,
+            $off = (new CouponController($db))->discount(
                 text($body, "coupon", 50, false),
                 $priced["total"],
                 true,
@@ -342,7 +333,7 @@ final class ApiController
                             "SELECT * FROM nguoi_dung WHERE vai_tro='khach_hang' ORDER BY id_nguoi_dung DESC",
                         ),
                     ),
-                    "coupons" => couponRows($db),
+                    "coupons" => (new CouponController($db))->coupons(),
                 ]);
             }
 
@@ -517,101 +508,13 @@ final class ApiController
                 $path === "/api/admin/coupons" &&
                 in_array($method, ["POST", "PUT"], true)
             ) {
-                $id = $method === "PUT" ? num($body, "id", 1) : null;
-                $code = mb_strtoupper(text($body, "code", 50));
-                if (!preg_match('/^[A-Z0-9_-]+$/', $code)) {
-                    fail("Mã chỉ gồm chữ, số, gạch ngang hoặc gạch dưới.");
-                }
-                $type = text($body, "type", 20);
-                if (!in_array($type, ["percent", "fixed"], true)) {
-                    fail("Loại mã không hợp lệ.");
-                }
-                $value = num($body, "value", 1, 9999999999);
-                if ($type === "percent" && $value > 100) {
-                    fail("Phần trăm không vượt quá 100.");
-                }
-                $min = num($body, "min", 0, 9999999999);
-                $max = num($body, "max", 0, 9999999999);
-                $initial = num(['initial'=>$body['initial'] ?? $body['limit'] ?? 1], 'initial', 0, 10000);
-                $earnMin = num(['earn_min'=>$body['earn_min'] ?? 0], 'earn_min', 0, 9999999999);
-                $earnQty = num(['earn_qty'=>$body['earn_qty'] ?? 1], 'earn_qty', 1, 1000);
-                $active = num($body, "active", 0, 1);
-                $start = str_replace("T", " ", text($body, "start", 19));
-                $end = str_replace("T", " ", text($body, "end", 19));
-                if (strlen($start) === 16) {
-                    $start .= ":00";
-                }
-                if (strlen($end) === 16) {
-                    $end .= ":00";
-                }
-                foreach ([$start, $end] as $date) {
-                    $dt = DateTimeImmutable::createFromFormat(
-                        "!Y-m-d H:i:s",
-                        $date,
-                    );
-                    if (!$dt || $dt->format("Y-m-d H:i:s") !== $date) {
-                        fail("Ngày giờ của mã không hợp lệ.");
-                    }
-                }
-                if ($start >= $end) {
-                    fail("Thời điểm kết thúc phải sau bắt đầu.");
-                }
-                $db->beginTransaction();
-                if ($id) {
-                    $old = one(
-                        $db,
-                        "SELECT * FROM ma_giam_gia WHERE id_ma_giam_gia=? FOR UPDATE",
-                        [$id],
-                    );
-                    if (!$old) {
-                        fail("Không tìm thấy mã.", 404);
-                    }
-                    $ever = (int) query(
-                        $db,
-                        "SELECT COUNT(*) FROM don_hang WHERE id_ma_giam_gia=?",
-                        [$id],
-                    )->fetchColumn();
-                    $ever += (int) query($db, 'SELECT COUNT(*) FROM bien_dong_ma WHERE id_ma_giam_gia=?', [$id])->fetchColumn();
-                    if ($ever && $old["ma_code"] !== $code) {
-                        fail("Mã đã phát vào ví không được đổi tên.");
-                    }
-                }
-                $v = [
-                    $code,
-                    $type === "percent" ? "phan_tram" : "so_tien",
-                    $value,
-                    $min,
-                    $type === "percent" && $max ? $max : null,
-                    $start,
-                    $end,
-                    null,
-                    $active ? "bat" : "tat",
-                    $initial, $earnMin ?: null, $earnQty,
-                ];
-                if ($id) {
-                    query(
-                        $db,
-                        "UPDATE ma_giam_gia SET ma_code=?,loai_giam=?,gia_tri=?,don_toi_thieu=?,giam_toi_da=?,bat_dau=?,ket_thuc=?,gioi_han_luot=?,trang_thai=?,luot_ban_dau=?,nguong_nhan=?,luot_thuong=? WHERE id_ma_giam_gia=?",
-                        [...$v, $id],
-                    );
-                } else {
-                    query(
-                        $db,
-                        "INSERT INTO ma_giam_gia(ma_code,loai_giam,gia_tri,don_toi_thieu,giam_toi_da,bat_dau,ket_thuc,gioi_han_luot,trang_thai,luot_ban_dau,nguong_nhan,luot_thuong) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
-                        $v,
-                    );
-                }
-                $db->commit();
-                respond(["ok" => true]);
+                respond((new CouponController($db))->save($body, $method === 'PUT'));
             }
             if (
                 preg_match('#^/api/admin/coupons/(\d+)$#', $path, $m) &&
                 $method === "DELETE"
             ) {
-                query($db, "DELETE FROM ma_giam_gia WHERE id_ma_giam_gia=?", [
-                    (int) $m[1],
-                ]);
-                respond(["ok" => true]);
+                respond((new CouponController($db))->delete((int) $m[1]));
             }
         }
         fail("Không tìm thấy chức năng.", 404);
