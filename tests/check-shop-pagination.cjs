@@ -15,15 +15,21 @@ const base=process.env.CHILLORA_TEST_URL?.replace(/\/$/,'');if(!base)throw Error
  await quick.getByRole('link',{name:'Trang trước',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='1');
  const pages=Math.ceil(all.length/9),seen=[];
  const numbers=nav=>nav.locator('a:not(.pagination-arrow)').allTextContents();
- assert.deepEqual(await numbers(quick),Array.from({length:Math.min(5,pages)},(_,i)=>String(i+1)));
+ assert.deepEqual(await numbers(quick),pages>4?['1','2','3',String(pages)]:Array.from({length:pages},(_,i)=>String(i+1)));
  assert.equal(await next.textContent(),'›');
+ const samples=await p.evaluate(()=>[1,5,9].map(page=>{const el=document.createElement('div');el.innerHTML=shopPagination(new URLSearchParams(),page,9);return el.textContent.trim();}));
+ assert.deepEqual(samples,['123…9›','‹1…456…9›','‹1…789']);
  for(let n=1;n<=pages;n++){
-  if(n>1){await quick.getByRole('link',{name:n>5?'Trang sau':'Trang '+n,exact:true}).click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),n);}
-  assert.deepEqual(await numbers(quick),Array.from({length:Math.min(5,pages-Math.max(1,n-4)+1)},(_,i)=>String(Math.max(1,n-4)+i)));
+  if(n>1){await quick.getByRole('link',{name:'Trang sau',exact:true}).click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),n);}
+  const shown=(await numbers(quick)).map(Number);
+  assert.equal(shown[0],1);assert.equal(shown.at(-1),pages);assert.ok(shown.includes(n));assert.ok(shown.length<=5);
+  assert.equal(await quick.locator('[aria-current="page"]').count(),1);
+  assert.equal(await quick.locator('[rel="prev"]').count(),n>1?1:0);
+  assert.equal(await quick.locator('[rel="next"]').count(),n<pages?1:0);
   assert.deepEqual(await numbers(quick),await numbers(p.getByRole('navigation',{name:'Phân trang sản phẩm',exact:true})));
   const actual=await ids();assert.deepEqual(actual,all.slice((n-1)*9,n*9).map(p=>p.id));seen.push(...actual);
  }
- assert.equal(new Set(seen).size,all.length);assert.deepEqual(seen,all.map(p=>p.id));assert.equal(await quick.locator('[aria-disabled=true][aria-label="Trang sau"]').count(),1);
+ assert.equal(new Set(seen).size,all.length);assert.deepEqual(seen,all.map(p=>p.id));assert.equal(await quick.locator('[rel="next"]').count(),0);
  await quick.locator('[rel="prev"]').click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),pages-1);
  const previous=await ids();await p.reload({waitUntil:'domcontentloaded'});await p.locator('#filters').waitFor();assert.deepEqual(await ids(),previous);
  await p.locator('#sort').selectOption('high');await p.waitForFunction(()=>!new URLSearchParams(location.hash.split('?')[1]).has('page')&&document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='1'&&document.querySelector('#app').getAttribute('aria-busy')==='false');

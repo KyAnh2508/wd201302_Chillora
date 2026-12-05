@@ -13,16 +13,15 @@
 /* [GD2-34] Phụ trách: Kỳ Anh | Menu và bảng Admin cuộn trong vùng riêng, không kéo rộng cả trang trên điện thoại. */
 .sidebar{min-width:0}@media(max-width:760px){.admin-shell{grid-template-columns:minmax(0,1fr)}.sidebar nav button{flex-shrink:0}.admin-content .section-head{flex-wrap:wrap;align-items:center}.admin-content .toolbar{flex-wrap:wrap}}
 
-/* [SHOP-9] Kỳ Anh: 5 số trang trượt, mũi tên hai bên; dùng chung trên và dưới danh sách. */
+/* [SHOP-9] Kỳ Anh: phân trang gọn với dấu …, chỉ trang hiện tại có nền màu Chillora. */
 .shop-pagination,.shop-pagination-top{text-align:center}
-.shop-pagination{margin-top:32px}
-.shop-pagination-top{margin:0 0 20px}
+.shop-pagination{margin-top:36px}
+.shop-pagination-top{margin:0 0 24px}
 .pagination-links{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:nowrap}
-.pagination-links a,.pagination-links>span{display:inline-flex;justify-content:center;align-items:center;flex:0 0 auto;min-width:40px;height:40px;padding:0 8px;border:1px solid var(--line);border-radius:4px;font-size:14px;background:var(--surface)}
-.pagination-links a:hover{border-color:var(--accent);color:var(--accent)}
+.pagination-links a,.pagination-links>span{display:inline-flex;justify-content:center;align-items:center;flex:0 0 auto;min-width:40px;height:44px;padding:0 8px;border:0;border-radius:0;font-size:15px;font-weight:600;background:transparent;color:var(--ink)}
+.pagination-links a:hover{background:var(--sand);color:var(--accent)}
 .pagination-links a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.pagination-links a[aria-current=page]{background:var(--accent);border-color:var(--accent);color:white;font-weight:700}
-.pagination-links .pagination-arrow{font-size:26px;line-height:1}
-.pagination-links>span{color:var(--muted);opacity:.4;cursor:default}
-.shop-pagination>p,.shop-pagination-top>p{margin:10px 0 0}
-@media(max-width:480px){.pagination-links{gap:5px}.pagination-links a,.pagination-links>span{min-width:36px;height:38px;padding:0 6px}}
+.pagination-links a[aria-current=page]{background:var(--accent);color:white}
+.pagination-links .pagination-arrow{font-size:28px;line-height:1;font-weight:400}
+.pagination-links .pagination-gap{cursor:default;font-weight:400}
+@media(max-width:480px){.pagination-links{gap:3px}.pagination-links a,.pagination-links>span{min-width:32px;height:40px;padding:0 4px}}

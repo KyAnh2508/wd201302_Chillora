@@ -135,20 +135,19 @@ function shopPagination(params, page, pages, compact = false) {
     next.set("page", String(number));
     return `<a href="#shop?${esc(next.toString())}" ${extra}>${label}</a>`;
   };
-  // [SHOP-9] Kỳ Anh: giữ tối đa 5 số; vượt số thứ 5 thì cửa sổ trượt theo trang hiện tại.
-  const first = Math.max(1, page - 4);
-  const count = Math.min(5, pages - first + 1);
-  const numbers = Array.from({length: count}, (_, index) => {
-    const number = first + index;
-    return link(number, number, `aria-label="Trang ${number}" ${page === number ? 'aria-current="page"' : ""}`);
+  // [SHOP-9] Kỳ Anh: số gần trang hiện tại, trang đầu/cuối và dấu … cho khoảng bị ẩn.
+  const first = Math.max(1, Math.min(page - 1, pages - 2));
+  const visible = [...new Set([1, ...Array.from({length: Math.min(3, pages)}, (_, i) => first + i), pages])];
+  const numbers = visible.map((number, index) => {
+    const gap = index > 0 && number - visible[index - 1] > 1
+      ? '<span class="pagination-gap" aria-hidden="true">…</span>' : "";
+    return gap + link(number, number, `aria-label="Trang ${number}" ${page === number ? 'aria-current="page"' : ""}`);
   }).join("");
   const previous = page > 1
-    ? link(page - 1, "‹", 'class="pagination-arrow" rel="prev" aria-label="Trang trước"')
-    : '<span class="pagination-arrow" aria-disabled="true" aria-label="Trang trước">‹</span>';
+    ? link(page - 1, "‹", 'class="pagination-arrow" rel="prev" aria-label="Trang trước"') : "";
   const next = page < pages
-    ? link(page + 1, "›", 'class="pagination-arrow" rel="next" aria-label="Trang sau"')
-    : '<span class="pagination-arrow" aria-disabled="true" aria-label="Trang sau">›</span>';
-  return `<nav class="${compact ? "shop-pagination-top" : "shop-pagination"}" aria-label="${compact ? "Chuyển trang nhanh" : "Phân trang sản phẩm"}"><div class="pagination-links">${previous}${numbers}${next}</div><p class="product-meta">Trang ${page} / ${pages}</p></nav>`;
+    ? link(page + 1, "›", 'class="pagination-arrow" rel="next" aria-label="Trang sau"') : "";
+  return `<nav class="${compact ? "shop-pagination-top" : "shop-pagination"}" aria-label="${compact ? "Chuyển trang nhanh" : "Phân trang sản phẩm"}"><div class="pagination-links">${previous}${numbers}${next}</div></nav>`;
 }
 // [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController, hiển thị tối đa 9 sản phẩm mỗi trang.
 async function shop(params) {
