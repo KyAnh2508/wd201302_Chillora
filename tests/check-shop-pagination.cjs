@@ -17,6 +17,10 @@ const base=process.env.CHILLORA_TEST_URL?.replace(/\/$/,'');if(!base)throw Error
  const numbers=nav=>nav.locator('a:not(.pagination-arrow)').allTextContents();
  assert.deepEqual(await numbers(quick),pages>4?['1','2','3',String(pages)]:Array.from({length:pages},(_,i)=>String(i+1)));
  assert.equal(await next.textContent(),'›');
+ const layout=await quick.evaluate(nav=>{const row=nav.querySelector('.pagination-links'),items=[...row.children],active=nav.querySelector('[aria-current="page"]');return{display:getComputedStyle(row).display,gap:parseFloat(getComputedStyle(row).gap),widths:items.map(el=>el.getBoundingClientRect().width),lefts:items.map(el=>el.getBoundingClientRect().left),background:getComputedStyle(active).backgroundColor};});
+ assert.equal(layout.display,'flex');assert.ok(layout.gap>=3);assert.ok(layout.widths.every(w=>w>=32));assert.ok(layout.lefts.every((x,i)=>i===0||x>=layout.lefts[i-1]+layout.widths[i-1]+3));assert.notEqual(layout.background,'rgba(0, 0, 0, 0)');
+ assert.match(await p.locator('link[rel=stylesheet]').getAttribute('href'),/^style\.css\?v=[a-f0-9]{12}$/);
+
  const samples=await p.evaluate(()=>[1,5,9].map(page=>{const el=document.createElement('div');el.innerHTML=shopPagination(new URLSearchParams(),page,9);return el.textContent.trim();}));
  assert.deepEqual(samples,['123…9›','‹1…456…9›','‹1…789']);
  for(let n=1;n<=pages;n++){
