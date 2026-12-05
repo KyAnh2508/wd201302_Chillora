@@ -26,3 +26,8 @@ Nếu gặp lỗi:
 
 Hướng dẫn code: docs/HUONG-DAN-CODE.md. Từng tính năng: docs/features/.
 Bản ZIP không có .git, cấu hình máy, ảnh upload cá nhân, backup hoặc sơ đồ.
+
+Nâng cấp ví mã trên DB đã có (trước khi mở source có tính năng ví):
+Chạy php database/migrate-voucher-wallet.php bằng PHP XAMPP như bước 4.
+Lệnh chỉ bổ sung cấu trúc, không reset dữ liệu. Sau đó vào Admin > Mã giảm giá
+đặt lượt ban đầu, mức đơn hoàn tất và số lượt tặng. Xem docs/features/vi-ma-giam-gia.md.

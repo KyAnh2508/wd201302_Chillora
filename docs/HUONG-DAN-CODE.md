@@ -24,7 +24,7 @@ Tài khoản quản trị mẫu: `admin@chillora.local` / `Chillora@2026`. `setu
 
 | Việc trong ảnh | File thực hiện | Kết quả |
 |---|---|---|
-| Khởi tạo CSDL MySQL, có dữ liệu mẫu | `database/schema.sql`, `setup.php`, `db.json`, `import-json.php` | 8 bảng, PK/FK, seed riêng để thử đầy đủ luồng mua và đánh giá |
+| Khởi tạo CSDL MySQL, có dữ liệu mẫu | `database/schema.sql`, `setup.php`, `db.json`, `import-json.php` | 9 bảng gồm sổ ví mã, PK/FK, seed riêng để thử đầy đủ luồng mua và đánh giá |
 | Giao diện User, cắt ghép layout cho MVC | `ShopController.php`, `app/Views/shop/`, `shop.js` | Header/footer/dialog dùng chung; nội dung các trang trong `#app` |
 | Giao diện Admin, cắt ghép layout cho MVC | `AdminController.php`, `app/Views/admin/`, `admin.js` | Sidebar/topbar/dialog dùng chung; nội dung tab trong `#content` |
 
@@ -43,8 +43,9 @@ Giao diện và logo Chillora đã tích hợp từ bộ giao diện được cu
 | `app/Models/ProductModel.php` | SQL sản phẩm: danh sách, chi tiết, tìm kiếm, lọc | san_pham + danh_muc → ProductController |
 | `app/Models/CategoryModel.php` | SQL danh mục và ánh xạ ảnh minh họa | danh_muc → ProductController/API |
 | `app/Controllers/ProductController.php` | Nhận bộ lọc/ID, gọi Model | ApiController → JSON sản phẩm |
+| `app/Controllers/CouponController.php`, `app/Models/CouponModel.php` | Tuấn Kiệt: MVC mã; Kỳ Anh: nối số dư ví, điều kiện nhận thêm | bảng chọn/áp mã/tạo đơn/Admin dùng chung Controller |
 | `app/Controllers/ApiController.php` | Chọn nghiệp vụ theo URL và HTTP method | Models, api_helpers, PDO |
-| `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá, mã giảm, trình bày đơn | ApiController và MySQL |
+| `app/Support/api_helpers.php` | Kiểm tra đầu vào, quyền, giá và trình bày đơn | ApiController và MySQL |
 | `app/Views/shop/layouts/main.php` | Khung trang User | head → header → page → footer → dialogs |
 | `app/Views/shop/pages/app.php` | Vùng chứa `<main id="app">` | shop.js đưa nội dung trang vào đây |
 | `app/Views/admin/layouts/main.php` | Khung trang Admin | page + dialogs + JS dùng chung |
