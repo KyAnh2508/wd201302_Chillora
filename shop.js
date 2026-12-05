@@ -128,13 +128,16 @@ function home() {
   app.innerHTML = `<section class="hero"><div class="hero-copy"><div class="eyebrow">The art of playing together</div><h1>More than a game.<br><em>It's time together.</em></h1><p>Khám phá những trò chơi dành cho chiến thuật, tiếng cười và những khoảnh khắc quây quần bên nhau.</p><div class="actions"><a href="#shop" class="btn">Khám phá cửa hàng ↗</a><a class="btn secondary" href="#about">Câu chuyện của chúng tôi</a></div></div><div class="hero-image" role="img" aria-label="Board game Catan trên bàn gỗ"></div></section><div class="container"><section class="section compact"><div class="section-head"><div><div class="eyebrow">Find your kind of play</div><h2>Chọn cách bạn chơi.</h2></div><a class="link" href="#shop">Tất cả danh mục ↗</a></div><div class="category-grid">${cats()}</div></section><section class="section compact"><div class="section-head"><div><div class="eyebrow">The Chillora selection</div><h2>Trò chơi nổi bật</h2><p>Những lựa chọn đáng để mang về bàn chơi của bạn.</p></div><a class="link" href="#shop">Xem tất cả ↗</a></div>${grid(products.slice(0, 5))}</section><section class="section"><div class="story"><div class="story-image"></div><div class="story-copy"><div class="eyebrow">New on the table</div><h2>Cuộc vui mới<br>đang chờ bạn.</h2><p>Tìm một trò chơi mới cho buổi gặp gỡ tiếp theo.</p><a href="#shop?new=1" class="btn secondary">Khám phá sản phẩm mới ↗</a></div></div></section><div class="services"><div><span class="service-icon">◇</span><b>Trò chơi chọn lọc</b><span>Đa dạng thể loại</span></div><div><span class="service-icon">▣</span><b>Chọn game hợp gu</b><span>Theo người chơi và thời gian</span></div><div><span class="service-icon">✓</span><b>Ưu đãi đúng lượt</b><span>Áp mã ngay khi đặt hàng</span></div><div><span class="service-icon">♡</span><b>Chơi cùng nhau</b><span>Niềm vui cho mọi bàn chơi</span></div></div><div style="height:36px"></div></div>`;
 }
 // [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
-function shopPagination(params, page, pages) {
+function shopPagination(params, page, pages, compact = false) {
   if (pages <= 1) return "";
   const link = (number, label, extra = "") => {
     const next = new URLSearchParams(params);
     next.set("page", String(number));
     return `<a href="#shop?${esc(next.toString())}" ${extra}>${label}</a>`;
   };
+  if (compact) {
+    return `<nav class="shop-pagination-top" aria-label="Chuyển trang nhanh"><strong>Trang ${page} / ${pages}</strong><div>${page > 1 ? link(page - 1, "Trang trước") : '<span aria-disabled="true">Trang trước</span>'}${page < pages ? link(page + 1, "Trang sau") : '<span aria-disabled="true">Trang sau</span>'}</div></nav>`;
+  }
   return `<nav class="shop-pagination" aria-label="Phân trang sản phẩm"><div class="pagination-links">${page > 1 ? link(page - 1, "Trước", 'rel="prev"') : '<span aria-disabled="true">Trước</span>'}${Array.from({length: pages}, (_, index) => link(index + 1, index + 1, `aria-label="Trang ${index + 1}" ${page === index + 1 ? 'aria-current="page"' : ""}`)).join("")}${page < pages ? link(page + 1, "Sau", 'rel="next"') : '<span aria-disabled="true">Sau</span>'}</div><p class="product-meta">Trang ${page} / ${pages}</p></nav>`;
 }
 // [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController, hiển thị tối đa 9 sản phẩm mỗi trang.
@@ -178,7 +181,7 @@ async function shop(params) {
       ([v, n]) =>
         `<option value="${v}" ${sort === v ? "selected" : ""}>${n}</option>`,
     )
-    .join("")}</select></div>${grid(visible)}${shopPagination(params, page, pages)}</div></div></div>`;
+    .join("")}</select></div>${shopPagination(params, page, pages, true)}${grid(visible)}${shopPagination(params, page, pages)}</div></div></div>`;
   $("#filters").onsubmit = (e) => {
     e.preventDefault();
     go("shop?" + new URLSearchParams(new FormData(e.target)));

@@ -7,6 +7,12 @@ const base=process.env.CHILLORA_TEST_URL?.replace(/\/$/,'');if(!base)throw Error
  const visit=async query=>{await p.goto(base+'/?qa-pagination='+ ++visitNumber +'#shop'+(query?'?'+query:''),{waitUntil:'domcontentloaded'});await p.locator('#filters').waitFor();};
  const ids=()=>p.locator('.product-photo').evaluateAll(nodes=>nodes.map(n=>Number(n.getAttribute('href').split('/')[1])));
  await visit('');const all=(await p.evaluate(()=>api('/products'))).products;assert.ok(all.length>9,'Cần catalog demo trên 9 sản phẩm.');
+ const quick=p.getByRole('navigation',{name:'Chuyển trang nhanh',exact:true});
+ const next=quick.getByRole('link',{name:'Trang sau',exact:true});
+ assert.ok(await next.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Nút chuyển trang trên phải thấy ngay ở desktop');
+ await next.click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='2');
+ assert.deepEqual(await ids(),all.slice(9,18).map(p=>p.id));
+ await quick.getByRole('link',{name:'Trang trước',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='1');
  const pages=Math.ceil(all.length/9),seen=[];
  for(let n=1;n<=pages;n++){
   if(n>1){await p.getByRole('link',{name:'Trang '+n,exact:true}).click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),n);}
