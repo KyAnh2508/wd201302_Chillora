@@ -128,6 +128,16 @@ function home() {
   app.innerHTML = `<section class="hero"><div class="hero-copy"><div class="eyebrow">The art of playing together</div><h1>More than a game.<br><em>It's time together.</em></h1><p>Khám phá những trò chơi dành cho chiến thuật, tiếng cười và những khoảnh khắc quây quần bên nhau.</p><div class="actions"><a href="#shop" class="btn">Khám phá cửa hàng ↗</a><a class="btn secondary" href="#about">Câu chuyện của chúng tôi</a></div></div><div class="hero-image" role="img" aria-label="Board game Catan trên bàn gỗ"></div></section><div class="container"><section class="section compact"><div class="section-head"><div><div class="eyebrow">Find your kind of play</div><h2>Chọn cách bạn chơi.</h2></div><a class="link" href="#shop">Tất cả danh mục ↗</a></div><div class="category-grid">${cats()}</div></section><section class="section compact"><div class="section-head"><div><div class="eyebrow">The Chillora selection</div><h2>Trò chơi nổi bật</h2><p>Những lựa chọn đáng để mang về bàn chơi của bạn.</p></div><a class="link" href="#shop">Xem tất cả ↗</a></div>${grid(products.slice(0, 5))}</section><section class="section"><div class="story"><div class="story-image"></div><div class="story-copy"><div class="eyebrow">New on the table</div><h2>Cuộc vui mới<br>đang chờ bạn.</h2><p>Tìm một trò chơi mới cho buổi gặp gỡ tiếp theo.</p><a href="#shop?new=1" class="btn secondary">Khám phá sản phẩm mới ↗</a></div></div></section><div class="services"><div><span class="service-icon">◇</span><b>Trò chơi chọn lọc</b><span>Đa dạng thể loại</span></div><div><span class="service-icon">▣</span><b>Chọn game hợp gu</b><span>Theo người chơi và thời gian</span></div><div><span class="service-icon">✓</span><b>Ưu đãi đúng lượt</b><span>Áp mã ngay khi đặt hàng</span></div><div><span class="service-icon">♡</span><b>Chơi cùng nhau</b><span>Niềm vui cho mọi bàn chơi</span></div></div><div style="height:36px"></div></div>`;
 }
 // [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController; grid(list) chỉ dựng HTML cho kết quả máy chủ.
+function shopPagination(params, page, pages) {
+  if (pages <= 1) return "";
+  const link = (number, label, extra = "") => {
+    const next = new URLSearchParams(params);
+    next.set("page", String(number));
+    return `<a href="#shop?${esc(next.toString())}" ${extra}>${label}</a>`;
+  };
+  return `<nav class="shop-pagination" aria-label="Phân trang sản phẩm"><div class="pagination-links">${page > 1 ? link(page - 1, "Trước", 'rel="prev"') : '<span aria-disabled="true">Trước</span>'}${Array.from({length: pages}, (_, index) => link(index + 1, index + 1, `aria-label="Trang ${index + 1}" ${page === index + 1 ? 'aria-current="page"' : ""}`)).join("")}${page < pages ? link(page + 1, "Sau", 'rel="next"') : '<span aria-disabled="true">Sau</span>'}</div><p class="product-meta">Trang ${page} / ${pages}</p></nav>`;
+}
+// [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController, hiển thị tối đa 9 sản phẩm mỗi trang.
 async function shop(params) {
   const q = params.get("q") || "",
     cat = params.get("category") || "",
@@ -139,16 +149,26 @@ async function shop(params) {
   loadingView();
   let list;
   try {
-    list = (await api("/products?" + params.toString())).products;
+    const filters = new URLSearchParams(params);
+    filters.delete("page");
+    list = (await api("/products?" + filters.toString())).products;
     if (version !== routeVersion) return;
     if (fav) list = list.filter((p) => wish.includes(p.id));
   } catch (e) {
     if (version === routeVersion) errorView(e.message);
     return;
   }
+  const pageSize = 9, pages = Math.max(1, Math.ceil(list.length / pageSize));
+  const rawPage = params.get("page") || "1", requested = /^\d+$/.test(rawPage) ? Number(rawPage) : 1;
+  const page = Math.min(pages, Math.max(1, Number.isSafeInteger(requested) ? requested : 1));
+  if (params.has("page") && params.get("page") !== String(page)) {
+    params.set("page", String(page));
+    history.replaceState(null, "", "#shop?" + params.toString());
+  }
+  const start = (page - 1) * pageSize, visible = list.slice(start, start + pageSize);
   app.setAttribute("aria-busy", "false");
   document.title = `${fav ? "Yêu thích" : params.has("new") ? "Sản phẩm mới" : "Cửa hàng"} — Chillora`;
-  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label for="filter-q">Tìm kiếm</label><input id="filter-q" name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label for="filter-category">Danh mục</label><select id="filter-category" name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === String(c.id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label for="filter-players">Số người chơi</label><select id="filter-players" name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label for="filter-duration">Thời gian tối đa</label><select id="filter-duration" name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p role="status">${list.length} sản phẩm</p><select id="sort" aria-label="Sắp xếp">${[
+  app.innerHTML = `<div class="container page"><div class="crumb"><a href="#home">Trang chủ</a> / Cửa hàng</div><div class="eyebrow">The collection</div><h1>${fav ? "Danh sách yêu thích" : params.has("new") ? "Sản phẩm mới" : "Tất cả trò chơi"}</h1><div class="shop-layout"><form class="filters" id="filters"><h3>Bộ lọc</h3><div><label for="filter-q">Tìm kiếm</label><input id="filter-q" name="q" placeholder="Tên trò chơi..." value="${esc(q)}"></div><div><label for="filter-category">Danh mục</label><select id="filter-category" name="category"><option value="">Tất cả</option>${categories.map((c) => `<option value="${esc(c.id)}" ${cat === String(c.id) ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div><div><label for="filter-players">Số người chơi</label><select id="filter-players" name="players"><option value="">Bất kỳ</option>${[2, 3, 4, 5, 6, 8].map((x) => `<option ${players == x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label for="filter-duration">Thời gian tối đa</label><select id="filter-duration" name="duration"><option value="">Bất kỳ</option>${[15, 30, 45, 60, 90].map((x) => `<option value="${x}" ${duration == x ? "selected" : ""}>${x} phút</option>`).join("")}</select></div><input type="hidden" name="sort" value="${esc(sort)}">${fav ? '<input type="hidden" name="wish" value="1">' : ""}<button class="btn full" type="submit">Áp dụng</button><a class="text-btn" href="#shop">Xóa bộ lọc</a></form><div><div class="toolbar"><p role="status">${list.length ? `Hiển thị ${start + 1}–${start + visible.length} / ${list.length} sản phẩm` : "0 sản phẩm"}</p><select id="sort" aria-label="Sắp xếp">${[
     ["default", "Mặc định"],
     ["new", "Mới nhất"],
     ["low", "Giá thấp đến cao"],
@@ -158,13 +178,14 @@ async function shop(params) {
       ([v, n]) =>
         `<option value="${v}" ${sort === v ? "selected" : ""}>${n}</option>`,
     )
-    .join("")}</select></div>${grid(list)}</div></div></div>`;
+    .join("")}</select></div>${grid(visible)}${shopPagination(params, page, pages)}</div></div></div>`;
   $("#filters").onsubmit = (e) => {
     e.preventDefault();
     go("shop?" + new URLSearchParams(new FormData(e.target)));
   };
   $("#sort").onchange = (e) => {
     params.set("sort", e.target.value);
+    params.delete("page");
     go("shop?" + params);
   };
 }
