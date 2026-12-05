@@ -135,10 +135,20 @@ function shopPagination(params, page, pages, compact = false) {
     next.set("page", String(number));
     return `<a href="#shop?${esc(next.toString())}" ${extra}>${label}</a>`;
   };
-  if (compact) {
-    return `<nav class="shop-pagination-top" aria-label="Chuyển trang nhanh"><strong>Trang ${page} / ${pages}</strong><div>${page > 1 ? link(page - 1, "Trang trước") : '<span aria-disabled="true">Trang trước</span>'}${page < pages ? link(page + 1, "Trang sau") : '<span aria-disabled="true">Trang sau</span>'}</div></nav>`;
-  }
-  return `<nav class="shop-pagination" aria-label="Phân trang sản phẩm"><div class="pagination-links">${page > 1 ? link(page - 1, "Trước", 'rel="prev"') : '<span aria-disabled="true">Trước</span>'}${Array.from({length: pages}, (_, index) => link(index + 1, index + 1, `aria-label="Trang ${index + 1}" ${page === index + 1 ? 'aria-current="page"' : ""}`)).join("")}${page < pages ? link(page + 1, "Sau", 'rel="next"') : '<span aria-disabled="true">Sau</span>'}</div><p class="product-meta">Trang ${page} / ${pages}</p></nav>`;
+  // [SHOP-9] Kỳ Anh: giữ tối đa 5 số; vượt số thứ 5 thì cửa sổ trượt theo trang hiện tại.
+  const first = Math.max(1, page - 4);
+  const count = Math.min(5, pages - first + 1);
+  const numbers = Array.from({length: count}, (_, index) => {
+    const number = first + index;
+    return link(number, number, `aria-label="Trang ${number}" ${page === number ? 'aria-current="page"' : ""}`);
+  }).join("");
+  const previous = page > 1
+    ? link(page - 1, "‹", 'class="pagination-arrow" rel="prev" aria-label="Trang trước"')
+    : '<span class="pagination-arrow" aria-disabled="true" aria-label="Trang trước">‹</span>';
+  const next = page < pages
+    ? link(page + 1, "›", 'class="pagination-arrow" rel="next" aria-label="Trang sau"')
+    : '<span class="pagination-arrow" aria-disabled="true" aria-label="Trang sau">›</span>';
+  return `<nav class="${compact ? "shop-pagination-top" : "shop-pagination"}" aria-label="${compact ? "Chuyển trang nhanh" : "Phân trang sản phẩm"}"><div class="pagination-links">${previous}${numbers}${next}</div><p class="product-meta">Trang ${page} / ${pages}</p></nav>`;
 }
 // [GD2-35] Phụ trách: Kỳ Anh | Gửi bộ lọc đến ProductController, hiển thị tối đa 9 sản phẩm mỗi trang.
 async function shop(params) {

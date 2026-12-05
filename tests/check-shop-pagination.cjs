@@ -14,22 +14,29 @@ const base=process.env.CHILLORA_TEST_URL?.replace(/\/$/,'');if(!base)throw Error
  assert.deepEqual(await ids(),all.slice(9,18).map(p=>p.id));
  await quick.getByRole('link',{name:'Trang trước',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='1');
  const pages=Math.ceil(all.length/9),seen=[];
+ const numbers=nav=>nav.locator('a:not(.pagination-arrow)').allTextContents();
+ assert.deepEqual(await numbers(quick),Array.from({length:Math.min(5,pages)},(_,i)=>String(i+1)));
+ assert.equal(await next.textContent(),'›');
  for(let n=1;n<=pages;n++){
-  if(n>1){await p.getByRole('link',{name:'Trang '+n,exact:true}).click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),n);}
+  if(n>1){await quick.getByRole('link',{name:n>5?'Trang sau':'Trang '+n,exact:true}).click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),n);}
+  assert.deepEqual(await numbers(quick),Array.from({length:Math.min(5,pages-Math.max(1,n-4)+1)},(_,i)=>String(Math.max(1,n-4)+i)));
+  assert.deepEqual(await numbers(quick),await numbers(p.getByRole('navigation',{name:'Phân trang sản phẩm',exact:true})));
   const actual=await ids();assert.deepEqual(actual,all.slice((n-1)*9,n*9).map(p=>p.id));seen.push(...actual);
  }
- assert.equal(new Set(seen).size,all.length);assert.deepEqual(seen,all.map(p=>p.id));assert.ok(await p.locator('.pagination-links>span').filter({hasText:'Sau'}).count());
- await p.locator('[rel="prev"]').click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),pages-1);
+ assert.equal(new Set(seen).size,all.length);assert.deepEqual(seen,all.map(p=>p.id));assert.equal(await quick.locator('[aria-disabled=true][aria-label="Trang sau"]').count(),1);
+ await quick.locator('[rel="prev"]').click();await p.waitForFunction(n=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent===String(n),pages-1);
  const previous=await ids();await p.reload({waitUntil:'domcontentloaded'});await p.locator('#filters').waitFor();assert.deepEqual(await ids(),previous);
  await p.locator('#sort').selectOption('high');await p.waitForFunction(()=>!new URLSearchParams(location.hash.split('?')[1]).has('page')&&document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='1'&&document.querySelector('#app').getAttribute('aria-busy')==='false');
  const sorted=(await p.evaluate(()=>api('/products?sort=high'))).products;assert.deepEqual(await ids(),sorted.slice(0,9).map(p=>p.id));
- await p.getByRole('link',{name:'Trang 2',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='2');assert.equal(new URLSearchParams(new URL(p.url()).hash.split('?')[1]).get('sort'),'high');
+ await quick.getByRole('link',{name:'Trang 2',exact:true}).click();await p.waitForFunction(()=>document.querySelector('.shop-pagination [aria-current="page"]')?.textContent==='2');assert.equal(new URLSearchParams(new URL(p.url()).hash.split('?')[1]).get('sort'),'high');
  await p.locator('#filter-q').fill('Dixit');await p.locator('#filters button[type=submit]').click();await p.waitForFunction(()=>document.querySelector('#filter-q')?.value==='Dixit'&&document.querySelector('#app').getAttribute('aria-busy')==='false'&&document.querySelectorAll('.product-name').length>0&&[...document.querySelectorAll('.product-name')].every(n=>n.textContent.toLowerCase().includes('dixit')));assert.ok((await ids()).length<=9);assert.equal(await p.locator('.shop-pagination').count(),0);assert.ok(!p.url().includes('page='));
  await p.locator('#filter-q').fill('QA-NO-MATCH-PAGINATION');await p.locator('#filters button[type=submit]').click();await p.getByText('Không tìm thấy sản phẩm phù hợp.',{exact:true}).waitFor();assert.equal(await p.locator('.shop-pagination').count(),0);
  await visit('page=999');assert.equal(new URLSearchParams(new URL(p.url()).hash.split('?')[1]).get('page'),String(pages));assert.deepEqual(await ids(),all.slice((pages-1)*9).map(p=>p.id));
  for(const invalid of ['0','-2','abc']){await visit('page='+invalid);assert.deepEqual(await ids(),all.slice(0,9).map(p=>p.id));}
  await visit('category=6&page=99');assert.ok((await ids()).length<=9);assert.equal(await p.locator('#filter-category').inputValue(),'6');
- await p.evaluate(ids=>localStorage.setItem('br_wish',JSON.stringify(ids)),all.slice(0,14).map(p=>p.id));await p.reload({waitUntil:'domcontentloaded'});await p.locator('#filters').waitFor();await visit('wish=1');assert.equal((await ids()).length,9);await p.getByRole('link',{name:'Trang 2',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.product').length===5);assert.ok(p.url().includes('wish=1'));
+ await p.evaluate(ids=>localStorage.setItem('br_wish',JSON.stringify(ids)),all.slice(0,14).map(p=>p.id));await p.reload({waitUntil:'domcontentloaded'});await p.locator('#filters').waitFor();await visit('wish=1');assert.equal((await ids()).length,9);await quick.getByRole('link',{name:'Trang 2',exact:true}).click();await p.waitForFunction(()=>document.querySelectorAll('.product').length===5);assert.ok(p.url().includes('wish=1'));
  await visit('page=2');await p.setViewportSize({width:390,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+ const positions=await quick.locator('.pagination-links>*').evaluateAll(nodes=>nodes.map(n=>({top:n.getBoundingClientRect().top,left:n.getBoundingClientRect().left,right:n.getBoundingClientRect().right})));
+ assert.equal(new Set(positions.map(p=>p.top)).size,1,'Mobile: nút nằm trên một hàng');assert.ok(positions.every(p=>p.left>=0&&p.right<=390));
  assert.deepEqual(errors,[]);console.log(`PASS: ${all.length} sản phẩm / ${pages} trang; mỗi trang <=9, không trùng/mất; prev/next, reload, sort/filter/wish và URL sai; mobile.`);
 }finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
